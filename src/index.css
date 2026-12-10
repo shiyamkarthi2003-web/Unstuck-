@@ -1,0 +1,397 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  /* Stitch UNSTUCK Light Design Tokens */
+  --color-brand-blue: #4379EE;
+  --color-primary: #2D60D3;
+  --color-primary-hover: #1157CB;
+  --color-primary-active: #0D46A8;
+  --color-primary-soft: #EEF0FF;
+  --color-primary-border: #BFDBFE;
+  --color-on-primary-soft: #1157CB;
+
+  --color-bg-app: #F5F6FA;
+  --color-bg-sidebar: #FFFFFF;
+  --color-bg-topbar: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #F8FAFC;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-hover: #F8FAFC;
+  --color-bg-input: #FFFFFF;
+  --color-muted-bg: #F8FAFC;
+
+  --color-text-primary: #202224;
+  --color-text-heading: #202224;
+  --color-text-secondary: #6B7280;
+  --color-text-muted: #6F737C;
+  --color-text-disabled: #9CA3AF;
+
+  --color-border: #E5E7EB;
+  --color-border-strong: #D1D5DB;
+  --color-border-subtle: #F1F5F9;
+  --color-border-input: #D1D5DB;
+
+  --color-success: #0F8A58;
+  --color-success-accent: #16A36A;
+  --color-success-soft: #EBF9F3;
+  --color-success-border: #BBF7D0;
+  --color-on-success-soft: #005232;
+
+  --color-warning: #9D6D28;
+  --color-warning-accent: #E9A23B;
+  --color-warning-soft: #FFF7EB;
+  --color-warning-border: #FDE68A;
+  --color-on-warning-soft: #643F00;
+
+  --color-error: #C93B3B;
+  --color-error-accent: #DC5252;
+  --color-error-soft: #FEF1F1;
+  --color-error-border: #FECACA;
+  --color-on-error-soft: #8C161F;
+
+  --color-info: #3C77C5;
+  --color-info-soft: #EBF1FF;
+  --color-info-border: #BFDBFE;
+  --color-on-info-soft: #004788;
+
+  --chart-track: #F1F5F9;
+  --chart-grid: #E5E7EB;
+  --chart-axis: #6B7280;
+  --chart-tooltip-bg: #FFFFFF;
+  --chart-tooltip-border: #E5E7EB;
+  --chart-tooltip-text: #202224;
+
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 72px;
+  --topbar-height: 64px;
+  --radius-sm: 6px;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --shadow-card: 0 1px 2px rgba(32, 34, 36, 0.04);
+  --shadow-popover: 0 8px 24px rgba(32, 34, 36, 0.08);
+  --overlay-backdrop: rgba(15, 23, 42, 0.45);
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* UNSTUCK Midnight-Blue Dark Theme Tokens */
+  --color-brand-blue: #5B8CFF;
+  --color-primary: #5B8CFF;
+  --color-primary-hover: #7AA3FF;
+  --color-primary-active: #4379EE;
+  --color-primary-soft: #1D3154;
+  --color-primary-border: #34558A;
+  --color-on-primary-soft: #91B4FF;
+
+  --color-bg-app: #0B1120;
+  --color-bg-sidebar: #0F172A;
+  --color-bg-topbar: #111C31;
+  --color-surface: #172338;
+  --color-surface-secondary: #1A2940;
+  --color-surface-elevated: #1E2D45;
+  --color-surface-hover: #22344D;
+  --color-bg-input: #111C31;
+  --color-muted-bg: #1A2940;
+
+  --color-text-primary: #F1F5F9;
+  --color-text-heading: #F8FAFC;
+  --color-text-secondary: #A0AEC0;
+  --color-text-muted: #718096;
+  --color-text-disabled: #64748B;
+
+  --color-border: #293A52;
+  --color-border-strong: #3A4C65;
+  --color-border-subtle: #23334A;
+  --color-border-input: #354760;
+
+  --color-success: #34D399;
+  --color-success-accent: #34D399;
+  --color-success-soft: #12382F;
+  --color-success-border: #21634E;
+  --color-on-success-soft: #6EE7B7;
+
+  --color-warning: #FBBF24;
+  --color-warning-accent: #FBBF24;
+  --color-warning-soft: #3A2C14;
+  --color-warning-border: #70501C;
+  --color-on-warning-soft: #FCD34D;
+
+  --color-error: #F87171;
+  --color-error-accent: #F87171;
+  --color-error-soft: #3B1F29;
+  --color-error-border: #733440;
+  --color-on-error-soft: #FCA5A5;
+
+  --color-info: #60A5FA;
+  --color-info-soft: #172F4C;
+  --color-info-border: #31577F;
+  --color-on-info-soft: #93C5FD;
+
+  --chart-track: #23334A;
+  --chart-grid: #293A52;
+  --chart-axis: #A0AEC0;
+  --chart-tooltip-bg: #1E2D45;
+  --chart-tooltip-border: #354760;
+  --chart-tooltip-text: #F1F5F9;
+
+  --shadow-card: 0 1px 3px rgba(4, 9, 20, 0.35);
+  --shadow-popover: 0 12px 32px rgba(4, 9, 20, 0.55);
+  --overlay-backdrop: rgba(0, 0, 0, 0.65);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--color-bg-app);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-mono-code {
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #354760;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4A607E;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Global Dark-Mode Token Mapping for Screen-Level Utility Classes
+   Ensures every screen (Dashboard, HRMS, Attendance, Leave, CRM, Reports,
+   Automation, Admin, Mobile, Design System) shares the exact midnight-blue
+   token system without leaving stray white surfaces or dark text.
+   -------------------------------------------------------------------------- */
+html.dark .bg-white {
+  background-color: var(--color-surface);
+}
+html.dark .bg-\[\#F5F6FA\] {
+  background-color: var(--color-bg-app);
+}
+html.dark .bg-\[\#F8FAFC\] {
+  background-color: var(--color-surface-secondary);
+}
+html.dark .bg-\[\#F1F5F9\] {
+  background-color: var(--color-surface-elevated);
+}
+html.dark .bg-\[\#EEF0FF\] {
+  background-color: var(--color-primary-soft);
+}
+html.dark .bg-\[\#EBF9F3\] {
+  background-color: var(--color-success-soft);
+}
+html.dark .bg-\[\#FFF7EB\] {
+  background-color: var(--color-warning-soft);
+}
+html.dark .bg-\[\#FEF1F1\] {
+  background-color: var(--color-error-soft);
+}
+html.dark .bg-\[\#EBF1FF\] {
+  background-color: var(--color-info-soft);
+}
+html.dark .bg-\[\#2D60D3\] {
+  background-color: var(--color-primary);
+}
+html.dark .bg-\[\#4379EE\] {
+  background-color: var(--color-primary);
+}
+
+html.dark .hover\:bg-\[\#F8FAFC\]:hover {
+  background-color: var(--color-surface-hover);
+}
+html.dark .hover\:bg-\[\#F1F5F9\]:hover {
+  background-color: var(--color-surface-hover);
+}
+html.dark .hover\:bg-\[\#EEF0FF\]:hover {
+  background-color: var(--color-primary-soft);
+}
+html.dark .hover\:bg-white:hover {
+  background-color: var(--color-surface-elevated);
+}
+html.dark .hover\:bg-\[\#1157CB\]:hover {
+  background-color: var(--color-primary-hover);
+}
+
+html.dark .text-\[\#202224\] {
+  color: var(--color-text-primary);
+}
+html.dark .text-\[\#6B7280\] {
+  color: var(--color-text-secondary);
+}
+html.dark .text-\[\#4B5563\] {
+  color: var(--color-text-secondary);
+}
+html.dark .text-\[\#6F737C\] {
+  color: var(--color-text-muted);
+}
+html.dark .text-\[\#9CA3AF\] {
+  color: var(--color-text-disabled);
+}
+html.dark .text-\[\#2D60D3\] {
+  color: var(--color-on-primary-soft);
+}
+html.dark .text-\[\#1157CB\] {
+  color: var(--color-on-primary-soft);
+}
+html.dark .text-\[\#4379EE\] {
+  color: var(--color-primary);
+}
+html.dark .text-\[\#005232\],
+html.dark .text-\[\#0F8A58\],
+html.dark .text-\[\#16A36A\] {
+  color: var(--color-on-success-soft);
+}
+html.dark .text-\[\#643F00\],
+html.dark .text-\[\#9D6D28\],
+html.dark .text-\[\#E9A23B\] {
+  color: var(--color-on-warning-soft);
+}
+html.dark .text-\[\#8C161F\],
+html.dark .text-\[\#C93B3B\],
+html.dark .text-\[\#DC5252\] {
+  color: var(--color-on-error-soft);
+}
+html.dark .text-\[\#004788\],
+html.dark .text-\[\#3C77C5\] {
+  color: var(--color-on-info-soft);
+}
+
+html.dark .border-\[\#E5E7EB\] {
+  border-color: var(--color-border);
+}
+html.dark .border-\[\#D1D5DB\] {
+  border-color: var(--color-border-strong);
+}
+html.dark .border-\[\#F1F5F9\] {
+  border-color: var(--color-border-subtle);
+}
+html.dark .border-\[\#2D60D3\] {
+  border-color: var(--color-primary);
+}
+html.dark .border-\[\#4379EE\] {
+  border-color: var(--color-primary);
+}
+html.dark .divide-\[\#E5E7EB\] > :not(:last-child),
+html.dark .divide-\[\#F1F5F9\] > :not(:last-child) {
+  border-color: var(--color-border);
+}
+html.dark .hover\:border-\[\#D1D5DB\]:hover {
+  border-color: var(--color-border-strong);
+}
+html.dark .hover\:border-\[\#4379EE\]\/40:hover {
+  border-color: var(--color-primary-border);
+}
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color-scheme: dark;
+}
+
+html.dark .bg-\[\#EEF4FF\],
+html.dark .bg-\[\#EEF4FF\]\/40,
+html.dark .bg-\[\#EEF4FF\]\/50,
+html.dark .bg-\[\#EEF4FF\]\/60 {
+  background-color: var(--color-primary-soft);
+}
+html.dark .bg-\[\#FEF2F2\],
+html.dark .bg-\[\#FEF2F2\]\/40,
+html.dark .hover\:bg-\[\#FEF2F2\]:hover {
+  background-color: var(--color-error-soft);
+}
+html.dark .border-\[\#BFDBFE\] {
+  border-color: var(--color-primary-border);
+}
+html.dark .border-\[\#FECACA\] {
+  border-color: var(--color-error-border);
+}
+html.dark .text-\[\#1D4ED8\] {
+  color: var(--color-on-primary-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Global Icon Hover & Click Micro-Motion (Lucide SVGs + Round Avatar Icons)
+   Respects prefers-reduced-motion.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  svg.lucide:not(.animate-spin) {
+    transform-origin: center;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
+  }
+
+  button:not(:disabled):hover svg.lucide:not(.animate-spin),
+  a:hover svg.lucide:not(.animate-spin),
+  [role="button"]:hover svg.lucide:not(.animate-spin),
+  .icon-motion:hover svg.lucide:not(.animate-spin),
+  svg.lucide:not(.animate-spin):hover {
+    transform: scale(1.16) rotate(-6deg);
+  }
+
+  button:not(:disabled):active svg.lucide:not(.animate-spin),
+  a:active svg.lucide:not(.animate-spin),
+  [role="button"]:active svg.lucide:not(.animate-spin),
+  .icon-motion:active svg.lucide:not(.animate-spin),
+  svg.lucide:not(.animate-spin):active {
+    transform: scale(0.84) rotate(8deg);
+    transition-duration: 90ms;
+  }
+
+  .avatar-motion {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  }
+
+  button:not(:disabled):hover .avatar-motion,
+  a:hover .avatar-motion,
+  .avatar-motion:hover {
+    transform: scale(1.1);
+  }
+
+  button:not(:disabled):active .avatar-motion,
+  a:active .avatar-motion,
+  .avatar-motion:active {
+    transform: scale(0.92);
+    transition-duration: 90ms;
+  }
+}
+
+
