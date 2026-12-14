@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Award,
   Building2,
@@ -11,6 +11,7 @@ import {
   Edit3,
   Eye,
   FileText,
+  FolderOpen,
   Grid,
   List,
   Lock,
@@ -24,6 +25,7 @@ import {
   UserCheck,
   UserPlus,
   Users,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Employee, EmploymentStatus, EmploymentType } from '../types';
@@ -1348,7 +1350,70 @@ export const DocumentsPage: React.FC = () => {
   const [empId, setEmpId] = useState(employees[0]?.id ?? 'emp-1');
   const [docName, setDocName] = useState('');
   const [docCat, setDocCat] = useState<'Resume' | 'Identity' | 'Certificate' | 'Contract' | 'Other'>('Contract');
+  const [docSize, setDocSize] = useState('1.2 MB');
+  const [docExpiry, setDocExpiry] = useState('');
+  const [browseQuery, setBrowseQuery] = useState('');
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [previewDoc, setPreviewDoc] = useState<string | null>(null);
+
+  const browseCatalog = useMemo(() => {
+    const templates: {
+      id: string;
+      name: string;
+      category: 'Resume' | 'Identity' | 'Certificate' | 'Contract' | 'Other';
+      size: string;
+      source: string;
+    }[] = [
+      { id: 'tpl-1', name: 'Signed_NDA_2026.pdf', category: 'Contract', size: '640 KB', source: 'HR Template' },
+      { id: 'tpl-2', name: 'Employment_Contract_Northstar.pdf', category: 'Contract', size: '1.4 MB', source: 'HR Template' },
+      { id: 'tpl-3', name: 'Offer_Letter_Signed.pdf', category: 'Contract', size: '820 KB', source: 'HR Template' },
+      { id: 'tpl-4', name: 'PAN_Card_Verification.pdf', category: 'Identity', size: '410 KB', source: 'KYC Template' },
+      { id: 'tpl-5', name: 'Aadhaar_KYC_Document.pdf', category: 'Identity', size: '530 KB', source: 'KYC Template' },
+      { id: 'tpl-6', name: 'Passport_Copy_Verified.pdf', category: 'Identity', size: '1.1 MB', source: 'KYC Template' },
+      { id: 'tpl-7', name: 'UX_Design_Certification_2026.pdf', category: 'Certificate', size: '950 KB', source: 'Certificate' },
+      { id: 'tpl-8', name: 'Updated_Resume_CV.pdf', category: 'Resume', size: '780 KB', source: 'Candidate File' },
+    ];
+    const existing = documents.map((d) => ({
+      id: d.id,
+      name: d.name,
+      category: d.category,
+      size: d.size,
+      source: `Existing · ${d.employeeName}`,
+    }));
+    const combined = [...templates, ...existing];
+    const q = browseQuery.trim().toLowerCase();
+    if (!q) return combined;
+    return combined.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.source.toLowerCase().includes(q)
+    );
+  }, [documents, browseQuery]);
+
+  const handlePickedFile = (file?: File | null) => {
+    if (!file) return;
+    setDocName(file.name);
+    const kb = Math.max(1, Math.round(file.size / 1024));
+    setDocSize(kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`);
+    const lower = file.name.toLowerCase();
+    if (lower.includes('resume') || lower.includes('cv')) setDocCat('Resume');
+    else if (lower.includes('pan') || lower.includes('aadhaar') || lower.includes('passport') || lower.includes('id'))
+      setDocCat('Identity');
+    else if (lower.includes('cert')) setDocCat('Certificate');
+    else if (lower.includes('contract') || lower.includes('nda') || lower.includes('offer')) setDocCat('Contract');
+    pushToast({ type: 'info', title: 'File selected', message: file.name });
+  };
+
+  const resetUploadModal = () => {
+    setDocName('');
+    setDocSize('1.2 MB');
+    setDocExpiry('');
+    setBrowseQuery('');
+    setDragActive(false);
+    setUploadOpen(false);
+  };
 
   const canVerify = hasPermission('documents', 'approve');
   const filtered = documents.filter((d) => catFilter === 'All' || d.category === catFilter);
@@ -1359,8 +1424,8 @@ export const DocumentsPage: React.FC = () => {
         title="Employee Documents"
         subtitle="Manage contracts, identity verification, certifications, and expiration alerts"
         actions={
-          <Button iconLeft={<Upload className="w-4 h-4" />} onClick={() => setUploadOpen(true)}>
-            Upload Document
+          <Button iconLeft={<Plus className="w-4 h-4" />} onClick={() => setUploadOpen(true)}>
+            Add Document
           </Button>
         }
       />
@@ -1439,12 +1504,16 @@ export const DocumentsPage: React.FC = () => {
 
       <Modal
         open={uploadOpen}
-        onClose={() => setUploadOpen(false)}
-        title="Upload Employee Document"
+        onClose={resetUploadModal}
+        title="Add Employee Document"
+        subtitle="Browse from your computer or search existing document templates & files"
+        size="lg"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setUploadOpen(false)}>Cancel</Button>
+            <Button variant="secondary" onClick={resetUploadModal}>Cancel</Button>
             <Button
+              disabled={!docName.trim()}
+              iconLeft={<Upload className="w-4 h-4" />}
               onClick={() => {
                 if (!docName.trim()) return;
                 const emp = employees.find((e) => e.id === empId);
@@ -1454,36 +1523,163 @@ export const DocumentsPage: React.FC = () => {
                   name: docName.trim(),
                   category: docCat,
                   uploadDate: TODAY_ISO,
+                  expiryDate: docExpiry || undefined,
                   status: 'Pending',
-                  size: '1.2 MB',
+                  size: docSize,
                 });
-                setDocName('');
-                setUploadOpen(false);
+                resetUploadModal();
               }}
             >
-              Upload
+              Add Document
             </Button>
           </>
         }
       >
-        <div className="space-y-3">
-          <FormField label="Employee">
-            <Select value={empId} onChange={(e) => setEmpId(e.target.value)}>
-              {employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-            </Select>
-          </FormField>
-          <FormField label="Document File Name" required>
-            <Input value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="e.g., Signed_NDA_2026.pdf" />
-          </FormField>
-          <FormField label="Category">
-            <Select value={docCat} onChange={(e) => setDocCat(e.target.value as typeof docCat)}>
-              <option value="Contract">Contract</option>
-              <option value="Identity">Identity</option>
-              <option value="Certificate">Certificate</option>
-              <option value="Resume">Resume</option>
-              <option value="Other">Other</option>
-            </Select>
-          </FormField>
+        <div className="space-y-4">
+          {/* Browse Files from Device */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.xlsx,.csv"
+            className="hidden"
+            onChange={(e) => handlePickedFile(e.target.files?.[0])}
+          />
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragActive(false);
+              handlePickedFile(e.dataTransfer.files?.[0]);
+            }}
+            className={`p-4 rounded-[10px] border border-dashed transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              dragActive
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]'
+                : 'border-[var(--color-border-strong)] bg-[var(--color-surface-secondary)]'
+            }`}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-[8px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                <FolderOpen className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[13px] font-bold text-[#202224] truncate">
+                  {docName ? `Selected: ${docName}` : 'Drop a document here or browse from device'}
+                </div>
+                <div className="text-[11.5px] text-[#6B7280]">
+                  PDF, DOCX, PNG, JPG, XLSX · {docName ? `Size: ${docSize}` : 'Up to 15 MB'}
+                </div>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              iconLeft={<FolderOpen className="w-3.5 h-3.5" />}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Browse Files
+            </Button>
+          </div>
+
+          {/* Browse & Search Document Library */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-[12.5px] font-semibold text-[#202224]">
+                Browse Documents
+              </label>
+              <span className="text-[11px] text-[#6B7280]">{browseCatalog.length} matches</span>
+            </div>
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                value={browseQuery}
+                onChange={(e) => setBrowseQuery(e.target.value)}
+                placeholder="Search documents by name, category, or employee (e.g. NDA, PAN, Contract)..."
+                className="pl-9 pr-8"
+              />
+              {browseQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear document search"
+                  onClick={() => setBrowseQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#202224] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            <div className="max-h-44 overflow-y-auto rounded-[8px] border border-[var(--color-border)] divide-y divide-[var(--color-border-subtle)] bg-[var(--color-surface)]">
+              {browseCatalog.length === 0 ? (
+                <div className="p-4 text-center text-[12px] text-[#6B7280]">
+                  No matching documents found for "{browseQuery}". Enter a custom file name below or browse your computer.
+                </div>
+              ) : (
+                browseCatalog.map((item) => {
+                  const selected = docName === item.name;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setDocName(item.name);
+                        setDocCat(item.category);
+                        setDocSize(item.size);
+                      }}
+                      className={`w-full text-left px-3 py-2 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-[var(--color-primary-soft)]'
+                          : 'hover:bg-[var(--color-surface-hover)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <FileText
+                          className={`w-4 h-4 shrink-0 ${
+                            selected ? 'text-[var(--color-primary)]' : 'text-[#6B7280]'
+                          }`}
+                        />
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-semibold text-[#202224] truncate">{item.name}</div>
+                          <div className="text-[11px] text-[#6B7280] truncate">
+                            {item.category} · {item.size} · {item.source}
+                          </div>
+                        </div>
+                      </div>
+                      {selected && (
+                        <CheckCircle2 className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormField label="Employee">
+              <Select value={empId} onChange={(e) => setEmpId(e.target.value)}>
+                {employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+              </Select>
+            </FormField>
+            <FormField label="Category">
+              <Select value={docCat} onChange={(e) => setDocCat(e.target.value as typeof docCat)}>
+                <option value="Contract">Contract</option>
+                <option value="Identity">Identity</option>
+                <option value="Certificate">Certificate</option>
+                <option value="Resume">Resume</option>
+                <option value="Other">Other</option>
+              </Select>
+            </FormField>
+            <FormField label="Document File Name" required>
+              <Input value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="e.g., Signed_NDA_2026.pdf" />
+            </FormField>
+            <FormField label="Expiration Date (Optional)">
+              <Input type="date" value={docExpiry} onChange={(e) => setDocExpiry(e.target.value)} />
+            </FormField>
+          </div>
         </div>
       </Modal>
 
