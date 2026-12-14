@@ -352,7 +352,7 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 
 export const Select: React.FC<SelectProps> = ({ hasError, className = '', children, ...props }) => (
   <select
-    className={`w-full h-9 px-3 text-[13px] bg-[var(--color-bg-input)] text-[var(--color-text-primary)] rounded-[7px] border transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-blue)]/25 ${
+    className={`w-full h-9 pl-3 pr-9 appearance-none text-[13px] bg-[var(--color-bg-input)] text-[var(--color-text-primary)] rounded-[7px] border transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-blue)]/25 cursor-pointer ${
       hasError ? 'border-[var(--color-error-accent)]' : 'border-[var(--color-border-input)] focus:border-[var(--color-brand-blue)]'
     } disabled:bg-[var(--color-surface)] disabled:text-[var(--color-text-disabled)] ${className}`}
     {...props}

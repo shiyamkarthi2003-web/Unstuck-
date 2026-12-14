@@ -1720,11 +1720,13 @@ export const PerformancePage: React.FC = () => {
                 const pct = Math.round((e.goalsCompleted / Math.max(1, e.goalsTotal)) * 100);
                 return (
                   <tr key={e.id} className="hover:bg-[#F8FAFC]">
-                    <td className="py-3 px-4 flex items-center gap-2.5">
-                      <Avatar name={e.name} gender={e.gender} initials={e.initials} color={e.avatarColor} size="sm" />
-                      <div>
-                        <div className="font-bold text-[#202224]">{e.name}</div>
-                        <div className="text-[11.5px] text-[#6B7280]">{e.designation}</div>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={e.name} gender={e.gender} initials={e.initials} color={e.avatarColor} size="sm" />
+                        <div>
+                          <div className="font-bold text-[#202224]">{e.name}</div>
+                          <div className="text-[11.5px] text-[#6B7280]">{e.designation}</div>
+                        </div>
                       </div>
                     </td>
                     <td className="py-3 px-4">{e.department}</td>
@@ -1737,8 +1739,11 @@ export const PerformancePage: React.FC = () => {
                       </div>
                     </td>
                     <td className="py-3 px-4">{formatDate(e.lastReviewDate)}</td>
-                    <td className="py-3 px-4 font-bold text-[#202224] inline-flex items-center gap-1">
-                      <Award className="w-4 h-4 text-[#E9A23B]" /> {e.performanceRating.toFixed(1)}
+                    <td className="py-3 px-4 font-bold text-[#202224]">
+                      <div className="inline-flex items-center gap-1.5 tabular-nums">
+                        <Award className="w-4 h-4 text-[#E9A23B] shrink-0" />
+                        <span>{e.performanceRating.toFixed(1)}</span>
+                      </div>
                     </td>
                     <td className="py-3 px-4 text-right">
                       <Button variant="tertiary" size="sm" onClick={() => navigate('employee-profile', e.id)}>
