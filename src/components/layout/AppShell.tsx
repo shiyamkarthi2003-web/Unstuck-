@@ -532,18 +532,24 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#6B7280] mb-1.5">
             Active Role Experience
           </div>
-          <select
-            aria-label="Switch user role"
-            value={currentRole}
-            onChange={(e) => switchRole(e.target.value as RoleKey)}
-            className="w-full h-8 px-2.5 text-[12px] font-semibold bg-white border border-[#E5E7EB] rounded-[6px] text-[#202224] focus:outline-none focus:border-[#4379EE]"
-          >
-            {(Object.keys(ROLE_LABELS) as RoleKey[]).map((rk) => (
-              <option key={rk} value={rk}>
-                {ROLE_LABELS[rk]}
-              </option>
-            ))}
-          </select>
+          <div className="relative flex items-center">
+            <select
+              aria-label="Switch user role"
+              value={currentRole}
+              onChange={(e) => switchRole(e.target.value as RoleKey)}
+              className="w-full h-8 pl-2.5 pr-8 appearance-none text-[12px] font-semibold bg-white border border-[#E5E7EB] rounded-[6px] text-[#202224] focus:outline-none focus:border-[#4379EE] cursor-pointer"
+            >
+              {(Object.keys(ROLE_LABELS) as RoleKey[]).map((rk) => (
+                <option key={rk} value={rk}>
+                  {ROLE_LABELS[rk]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="w-3.5 h-3.5 text-[#6B7280] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 shrink-0"
+            />
+          </div>
         </div>
       )}
     </div>

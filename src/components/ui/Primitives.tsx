@@ -2,6 +2,7 @@ import React, { useEffect, useId } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -350,16 +351,25 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   hasError?: boolean;
 }
 
-export const Select: React.FC<SelectProps> = ({ hasError, className = '', children, ...props }) => (
-  <select
-    className={`w-full h-9 pl-3 pr-9 appearance-none text-[13px] bg-[var(--color-bg-input)] text-[var(--color-text-primary)] rounded-[7px] border transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-blue)]/25 cursor-pointer ${
-      hasError ? 'border-[var(--color-error-accent)]' : 'border-[var(--color-border-input)] focus:border-[var(--color-brand-blue)]'
-    } disabled:bg-[var(--color-surface)] disabled:text-[var(--color-text-disabled)] ${className}`}
-    {...props}
-  >
-    {children}
-  </select>
-);
+export const Select: React.FC<SelectProps> = ({ hasError, className = '', children, ...props }) => {
+  const hasExplicitWidth = /\b(w-|max-w-|min-w-|flex-1)/.test(className);
+  return (
+    <div className={`relative inline-flex items-center ${hasExplicitWidth ? '' : 'w-full'}`}>
+      <select
+        className={`w-full h-9 pl-3 pr-9 appearance-none text-[13px] bg-[var(--color-bg-input)] text-[var(--color-text-primary)] rounded-[7px] border transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-blue)]/25 cursor-pointer ${
+          hasError ? 'border-[var(--color-error-accent)]' : 'border-[var(--color-border-input)] focus:border-[var(--color-brand-blue)]'
+        } disabled:bg-[var(--color-surface)] disabled:text-[var(--color-text-disabled)] ${className}`}
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        className="w-4 h-4 text-[var(--color-text-secondary)] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 shrink-0"
+      />
+    </div>
+  );
+};
 
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   hasError?: boolean;

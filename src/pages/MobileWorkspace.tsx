@@ -16,7 +16,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { LeaveType } from '../types';
 import { diffDaysInclusive, formatDate, formatMinutes, TODAY_ISO } from '../utils/formatters';
-import { Avatar, Button, FormField, Input, StatusBadge, Textarea } from '../components/ui/Primitives';
+import { Avatar, Button, FormField, Input, Select, StatusBadge, Textarea } from '../components/ui/Primitives';
 import { LivePulseBeacon, ShiftRadialGauge, UNSTUCK_EASE, UNSTUCK_SPRING } from '../components/ui/MotionPrimitives';
 
 /* =========================================================
@@ -399,15 +399,14 @@ export const MobileWorkspacePage: React.FC = () => {
                     <div className="bg-white p-4 rounded-[12px] border border-[#E5E7EB] space-y-3">
                       <div className="text-[15px] font-semibold text-[#202224]">Apply for Leave</div>
                       <FormField label="Leave Type">
-                        <select
+                        <Select
                           value={leaveType}
                           onChange={(e) => setLeaveType(e.target.value as LeaveType)}
-                          className="w-full h-9 px-2.5 border border-[#E5E7EB] rounded-[8px] text-[13px]"
                         >
                           <option value="Casual Leave">Casual Leave</option>
                           <option value="Sick Leave">Sick Leave</option>
                           <option value="Earned Leave">Earned Leave</option>
-                        </select>
+                        </Select>
                       </FormField>
                       <div className="grid grid-cols-2 gap-2">
                         <FormField label="Start"><Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} /></FormField>
