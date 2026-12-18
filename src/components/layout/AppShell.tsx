@@ -22,6 +22,7 @@ import {
   Kanban,
   Layers,
   LayoutDashboard,
+  LogOut,
   Menu,
   Monitor,
   Moon,
@@ -32,7 +33,6 @@ import {
   Phone,
   Plug,
   Plus,
-  RotateCcw,
   Search,
   Settings,
   Shield,
@@ -138,7 +138,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     dismissToast,
     mobilePreview,
     setMobilePreview,
-    resetDemoData,
+    pushToast,
   } = useApp();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -151,6 +151,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [orgMenuOpen, setOrgMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [loggedOut, setLoggedOut] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const pendingLeavesCount = leaveRequests.filter((l) => l.status === 'Pending').length;
@@ -555,6 +556,64 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     </div>
   );
 
+  if (loggedOut) {
+    return (
+      <div className="min-h-screen bg-[var(--color-bg-app)] text-[var(--color-text-primary)] flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[14px] shadow-[var(--shadow-popover)] p-7 space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-[10px] bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-[18px]">
+              U
+            </div>
+            <div>
+              <div className="text-[18px] font-bold text-[var(--color-text-primary)] leading-tight">UNSTUCK</div>
+              <div className="text-[11.5px] font-semibold text-[var(--color-text-secondary)]">
+                {orgSettings.name} · Workspace Sign In
+              </div>
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-[10px] bg-[var(--color-surface-secondary)] border border-[var(--color-border)] flex items-center gap-3">
+            <Avatar name={currentUser.name} gender={currentUser.gender} initials={currentUser.initials} color={currentUser.avatarColor} size="md" />
+            <div className="min-w-0">
+              <div className="text-[13.5px] font-bold text-[var(--color-text-primary)] truncate">{currentUser.name}</div>
+              <div className="text-[12px] text-[var(--color-text-secondary)] truncate">{currentUser.workEmail}</div>
+            </div>
+            <StatusBadge label={ROLE_LABELS[currentRole]} tone="info" showIcon={false} className="ml-auto shrink-0" />
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <label className="block text-[12px] font-semibold text-[var(--color-text-secondary)] mb-1">Work Email</label>
+              <input
+                type="email"
+                defaultValue={currentUser.workEmail}
+                className="w-full h-9 px-3 text-[13px] bg-[var(--color-bg-input)] text-[var(--color-text-primary)] rounded-[7px] border border-[var(--color-border-input)] focus:outline-none focus:border-[var(--color-brand-blue)]"
+              />
+            </div>
+            <div>
+              <label className="block text-[12px] font-semibold text-[var(--color-text-secondary)] mb-1">Password</label>
+              <input
+                type="password"
+                defaultValue="••••••••••••"
+                className="w-full h-9 px-3 text-[13px] bg-[var(--color-bg-input)] text-[var(--color-text-primary)] rounded-[7px] border border-[var(--color-border-input)] focus:outline-none focus:border-[var(--color-brand-blue)]"
+              />
+            </div>
+          </div>
+
+          <Button
+            className="w-full"
+            onClick={() => {
+              setLoggedOut(false);
+              pushToast({ type: 'success', title: `Signed in as ${currentUser.name}`, message: ROLE_LABELS[currentRole] });
+            }}
+          >
+            Sign In to Workspace
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex bg-[#F5F6FA] text-[#202224]">
       {/* Desktop Fixed Sidebar */}
@@ -777,17 +836,70 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       <UserCheck className="w-4 h-4 text-[#6B7280]" />
                       My Check-In / Attendance
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        navigate('design-system');
-                      }}
-                      className="w-full text-left px-3.5 py-2 hover:bg-[#F8FAFC] flex items-center gap-2 text-[#202224] cursor-pointer"
-                    >
-                      <Palette className="w-4 h-4 text-[#6B7280]" />
-                      Design System & UI Kit
-                    </button>
+                    <div className="border-t border-[#E5E7EB] my-1" />
+                    <div className="px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#9CA3AF]">
+                      {ROLE_LABELS[currentRole]} Shortcuts
+                    </div>
+                    {(
+                      (
+                        {
+                          super_admin: [
+                            { label: 'Organization Settings', page: 'settings' as NavSection, icon: Settings },
+                            { label: 'Roles & Permissions', page: 'roles' as NavSection, icon: Shield },
+                            { label: 'Reports & Analytics', page: 'reports' as NavSection, icon: BarChart3 },
+                          ],
+                          hr_admin: [
+                            { label: 'Employee Directory', page: 'employees' as NavSection, icon: Users },
+                            { label: 'Leave Approvals', page: 'leave-approvals' as NavSection, icon: CalendarDays },
+                            { label: 'Attendance Policies', page: 'attendance-policies' as NavSection, icon: Shield },
+                          ],
+                          hr_manager: [
+                            { label: 'Leave Approvals', page: 'leave-approvals' as NavSection, icon: CalendarDays },
+                            { label: 'Employee Directory', page: 'employees' as NavSection, icon: Users },
+                            { label: 'Attendance Dashboard', page: 'attendance' as NavSection, icon: Clock },
+                          ],
+                          sales_manager: [
+                            { label: 'Sales Pipeline', page: 'deals' as NavSection, icon: Kanban },
+                            { label: 'Lead Directory', page: 'leads' as NavSection, icon: Sparkles },
+                            { label: 'CRM Reports', page: 'reports' as NavSection, icon: BarChart3 },
+                          ],
+                          sales_executive: [
+                            { label: 'My Leads', page: 'leads' as NavSection, icon: Sparkles },
+                            { label: 'Deals & Pipeline', page: 'deals' as NavSection, icon: Kanban },
+                            { label: 'Tasks & Follow-ups', page: 'tasks' as NavSection, icon: CheckSquare },
+                          ],
+                          team_manager: [
+                            { label: 'Team Attendance', page: 'attendance' as NavSection, icon: Clock },
+                            { label: 'Leave Approvals', page: 'leave-approvals' as NavSection, icon: CalendarDays },
+                            { label: 'Team Tasks', page: 'tasks' as NavSection, icon: CheckSquare },
+                          ],
+                          employee: [
+                            { label: 'Apply for Leave', page: 'apply-leave' as NavSection, icon: CalendarDays },
+                            { label: 'My Tasks', page: 'tasks' as NavSection, icon: CheckSquare },
+                            { label: 'Company Holidays', page: 'holidays' as NavSection, icon: Calendar },
+                          ],
+                        } satisfies Record<
+                          RoleKey,
+                          { label: string; page: NavSection; icon: React.ComponentType<{ className?: string }> }[]
+                        >
+                      )[currentRole]
+                    ).map((shortcut) => {
+                      const SIcon = shortcut.icon;
+                      return (
+                        <button
+                          key={shortcut.label}
+                          type="button"
+                          onClick={() => {
+                            setProfileMenuOpen(false);
+                            navigate(shortcut.page);
+                          }}
+                          className="w-full text-left px-3.5 py-2 hover:bg-[#F8FAFC] flex items-center gap-2 text-[#202224] cursor-pointer"
+                        >
+                          <SIcon className="w-4 h-4 text-[#6B7280]" />
+                          {shortcut.label}
+                        </button>
+                      );
+                    })}
                     <div className="border-t border-[#E5E7EB] my-1" />
                     <div className="px-3.5 py-1.5 flex items-center justify-between">
                       <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#9CA3AF]">
@@ -824,42 +936,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                         );
                       })}
                     </div>
-                    <div className="border-t border-[#E5E7EB] my-1" />
-                    <div className="px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#9CA3AF]">
-                      Preview As Role
-                    </div>
-                    <div className="px-2.5 pb-1.5 grid grid-cols-1 gap-0.5">
-                      {(
-                        ['super_admin', 'hr_manager', 'sales_manager', 'sales_executive', 'employee'] as RoleKey[]
-                      ).map((rk) => (
-                        <button
-                          key={rk}
-                          type="button"
-                          onClick={() => {
-                            switchRole(rk);
-                            setProfileMenuOpen(false);
-                          }}
-                          className={`text-left px-2.5 py-1.5 rounded-[6px] text-[12px] font-semibold cursor-pointer ${
-                            currentRole === rk
-                              ? 'bg-[#EEF4FF] text-[#4379EE]'
-                              : 'text-[#4B5563] hover:bg-[#F8FAFC]'
-                          }`}
-                        >
-                          {ROLE_LABELS[rk]}
-                        </button>
-                      ))}
-                    </div>
                     <div className="border-t border-[#E5E7EB] mt-1 pt-1">
                       <button
                         type="button"
                         onClick={() => {
                           setProfileMenuOpen(false);
-                          resetDemoData();
+                          setLoggedOut(true);
+                          pushToast({ type: 'info', title: 'Logged out', message: `Signed out of ${orgSettings.name}` });
                         }}
                         className="w-full text-left px-3.5 py-2 hover:bg-[#FEF2F2] text-[#DC5252] flex items-center gap-2 font-semibold cursor-pointer"
                       >
-                        <RotateCcw className="w-4 h-4" />
-                        Reset Demo Data
+                        <LogOut className="w-4 h-4" />
+                        Log Out
                       </button>
                     </div>
                   </div>
