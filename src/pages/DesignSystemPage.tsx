@@ -87,13 +87,13 @@ export const DesignSystemPage: React.FC = () => {
         activeTab={tab}
         onChange={setTab}
         tabs={[
-          { id: 'tokens', label: '1. Tokens' },
+          { id: 'tokens', label: '1. Colors' },
           { id: 'typography', label: '2. Typography' },
           { id: 'forms', label: '3. Buttons & Forms' },
           { id: 'tables', label: '4. Tables & Badges' },
           { id: 'charts', label: '5. Charts' },
-          { id: 'overlays', label: '6–7. Modals & Drawers' },
-          { id: 'motion', label: '8. Motion System' },
+          { id: 'overlays', label: '6. Modals & Drawers' },
+          { id: 'motion', label: '7. Motion System' },
         ]}
       />
 
