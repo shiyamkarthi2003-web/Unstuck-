@@ -810,11 +810,57 @@ export const IntegrationsPage: React.FC = () => {
 };
 
 export const OrganizationSettingsPage: React.FC = () => {
-  const { orgSettings, updateOrgSettings, resetDemoData, themeMode, resolvedTheme, setThemeMode } = useApp();
+  const {
+    orgSettings,
+    updateOrgSettings,
+    resetDemoData,
+    themeMode,
+    resolvedTheme,
+    setThemeMode,
+    pushToast,
+    employees,
+    departments,
+    leads,
+    deals,
+    markAllNotificationsRead,
+  } = useApp();
   const [secTab, setSecTab] = useState('profile');
   const [name, setName] = useState(orgSettings.name);
   const [address, setAddress] = useState(orgSettings.address);
   const [resetConfirm, setResetConfirm] = useState(false);
+
+  const [enforce2FA, setEnforce2FA] = useState(true);
+  const [passwordRotation, setPasswordRotation] = useState(true);
+  const [ssoEnabled, setSsoEnabled] = useState(true);
+  const [ipRestrict, setIpRestrict] = useState(false);
+  const [sessionTimeout, setSessionTimeout] = useState('1 hour');
+  const [auditRetention, setAuditRetention] = useState('1 year');
+
+  const exportWorkspaceBackup = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      organization: orgSettings.name,
+      counts: {
+        employees: employees.length,
+        departments: departments.length,
+        leads: leads.length,
+        deals: deals.length,
+      },
+      orgSettings,
+      employees,
+      departments,
+      leads,
+      deals,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `unstuck_backup_${TODAY_ISO}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    pushToast({ type: 'success', title: 'Workspace backup exported', message: `unstuck_backup_${TODAY_ISO}.json` });
+  };
 
   return (
     <div className="space-y-6">
@@ -981,20 +1027,152 @@ export const OrganizationSettingsPage: React.FC = () => {
           )}
 
           {secTab === 'security' && (
-            <div className="space-y-4">
-              <h3 className="text-[16px] font-bold text-[#202224]">Security & Workspace Controls</h3>
-              <div className="p-4 rounded-[9px] border border-[#FECACA] bg-[#FEF2F2]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div className="font-bold text-[#B91C1C] flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4" /> Reset Workspace Demo Data
-                  </div>
-                  <p className="text-[12.5px] text-[#4B5563] mt-0.5">
-                    Restores Northstar Creative Studio employees, attendance, leave requests, and CRM deals back to initial state.
+                  <h3 className="text-[16px] font-bold text-[#202224]">Security & Data Reset</h3>
+                  <p className="text-[12.5px] text-[#6B7280] mt-0.5">
+                    Configure workspace authentication policies, session timeouts, audit retention, backups, and demo resets.
                   </p>
                 </div>
-                <Button variant="destructive" iconLeft={<RotateCcw className="w-4 h-4" />} onClick={() => setResetConfirm(true)}>
-                  Reset Demo Data
+                <StatusBadge label="2FA Active" tone="success" />
+              </div>
+
+              {/* Authentication & Access Controls */}
+              <div className="space-y-3">
+                <div className="text-[13px] font-bold text-[#202224] flex items-center gap-1.5">
+                  <Shield className="w-4 h-4 text-[var(--color-primary)]" /> Authentication & Access Policy
+                </div>
+                <div className="divide-y divide-[var(--color-border-subtle)] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)]">
+                  {[
+                    {
+                      label: 'Enforce Two-Factor Authentication (2FA)',
+                      desc: 'Require OTP or authenticator app verification for Super Admin, HR, and Sales Manager accounts.',
+                      checked: enforce2FA,
+                      onChange: () => setEnforce2FA((v) => !v),
+                    },
+                    {
+                      label: 'Strong Password & 90-Day Rotation',
+                      desc: 'Enforce 12+ character passwords with quarterly rotation reminders for all workspace members.',
+                      checked: passwordRotation,
+                      onChange: () => setPasswordRotation((v) => !v),
+                    },
+                    {
+                      label: 'Google Workspace Single Sign-On (SSO)',
+                      desc: 'Allow studio employees to sign in using @northstarstudio.in corporate Google accounts.',
+                      checked: ssoEnabled,
+                      onChange: () => setSsoEnabled((v) => !v),
+                    },
+                    {
+                      label: 'IP Allowlist for Payroll & Documents',
+                      desc: 'Restrict salary and verified KYC downloads to approved office VPN or studio IP ranges.',
+                      checked: ipRestrict,
+                      onChange: () => setIpRestrict((v) => !v),
+                    },
+                  ].map((item) => (
+                    <div key={item.label} className="p-3.5 flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-[#202224]">{item.label}</div>
+                        <div className="text-[12px] text-[#6B7280] mt-0.5">{item.desc}</div>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={item.checked}
+                        onClick={item.onChange}
+                        className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors cursor-pointer ${
+                          item.checked ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-border-strong)]'
+                        }`}
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                            item.checked ? 'translate-x-5' : 'translate-x-0'
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <FormField label="Idle Session Timeout">
+                    <Select value={sessionTimeout} onChange={(e) => setSessionTimeout(e.target.value)}>
+                      <option value="15 minutes">15 minutes</option>
+                      <option value="30 minutes">30 minutes</option>
+                      <option value="1 hour">1 hour</option>
+                      <option value="4 hours">4 hours</option>
+                      <option value="8 hours">8 hours</option>
+                    </Select>
+                  </FormField>
+                  <FormField label="Audit Log Retention">
+                    <Select value={auditRetention} onChange={(e) => setAuditRetention(e.target.value)}>
+                      <option value="90 days">90 days</option>
+                      <option value="180 days">180 days</option>
+                      <option value="1 year">1 year</option>
+                      <option value="3 years">3 years</option>
+                    </Select>
+                  </FormField>
+                </div>
+
+                <div className="pt-1">
+                  <Button
+                    iconLeft={<Lock className="w-4 h-4" />}
+                    onClick={() =>
+                      pushToast({
+                        type: 'success',
+                        title: 'Security policy updated',
+                        message: `Session timeout: ${sessionTimeout} · Retention: ${auditRetention}`,
+                      })
+                    }
+                  >
+                    Save Security Policy
+                  </Button>
+                </div>
+              </div>
+
+              {/* Data Backup & Governance */}
+              <div className="p-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-secondary)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className="font-bold text-[#202224] flex items-center gap-1.5 text-[13.5px]">
+                    <Download className="w-4 h-4 text-[var(--color-primary)]" /> Export Workspace Backup (JSON)
+                  </div>
+                  <p className="text-[12px] text-[#6B7280] mt-0.5">
+                    Download a snapshot of organization settings, {employees.length} employees, {leads.length} leads, and {deals.length} deals.
+                  </p>
+                </div>
+                <Button variant="secondary" iconLeft={<Download className="w-4 h-4" />} onClick={exportWorkspaceBackup}>
+                  Export Backup
                 </Button>
+              </div>
+
+              {/* Danger Zone & Reset Controls */}
+              <div className="space-y-3">
+                <div className="text-[13px] font-bold text-[#202224]">Workspace Reset Controls</div>
+                <div className="p-4 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="font-semibold text-[#202224] text-[13.5px]">Clear Unread Notification Alerts</div>
+                    <p className="text-[12px] text-[#6B7280] mt-0.5">
+                      Marks all pending HR, Attendance, and CRM notifications as read across your session.
+                    </p>
+                  </div>
+                  <Button variant="secondary" size="sm" onClick={markAllNotificationsRead}>
+                    Clear Alerts
+                  </Button>
+                </div>
+
+                <div className="p-4 rounded-[9px] border border-[var(--color-error-border)] bg-[var(--color-error-soft)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="font-bold text-[var(--color-on-error-soft)] flex items-center gap-1.5">
+                      <AlertTriangle className="w-4 h-4" /> Reset Workspace Demo Data
+                    </div>
+                    <p className="text-[12.5px] text-[var(--color-text-secondary)] mt-0.5">
+                      Restores Northstar Creative Studio employees, attendance, leave requests, and CRM deals back to initial state.
+                    </p>
+                  </div>
+                  <Button variant="destructive" iconLeft={<RotateCcw className="w-4 h-4" />} onClick={() => setResetConfirm(true)}>
+                    Reset Demo Data
+                  </Button>
+                </div>
               </div>
             </div>
           )}
