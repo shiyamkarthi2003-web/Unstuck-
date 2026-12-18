@@ -820,7 +820,7 @@ export const OrganizationSettingsPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Organization Settings"
-        subtitle="Configure company identity, regional formatting, policies, CRM pipeline stages, and security"
+        subtitle="Configure company identity, appearance, regional formatting, and security"
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -829,7 +829,6 @@ export const OrganizationSettingsPage: React.FC = () => {
             { id: 'profile', label: 'Organization Profile' },
             { id: 'appearance', label: 'Appearance & Theme' },
             { id: 'regional', label: 'Timezone, Currency & Workweek' },
-            { id: 'pipeline', label: 'CRM Pipeline & Custom Fields' },
             { id: 'security', label: 'Security & Data Reset' },
           ].map((item) => (
             <button
@@ -977,26 +976,6 @@ export const OrganizationSettingsPage: React.FC = () => {
                     <StatusBadge key={d} label={d} tone="info" showIcon={false} />
                   ))}
                 </div>
-              </div>
-            </>
-          )}
-
-          {secTab === 'pipeline' && (
-            <>
-              <h3 className="text-[16px] font-bold text-[#202224]">CRM Stages & Custom Fields</h3>
-              <div className="flex flex-wrap gap-2">
-                {['New (20%)', 'Qualified (45%)', 'Proposal (60%)', 'Negotiation (80%)', 'Won (100%)', 'Lost (0%)'].map((s) => (
-                  <StatusBadge key={s} label={s} tone="neutral" showIcon={false} />
-                ))}
-              </div>
-              <div className="space-y-2 pt-2">
-                <div className="text-[13px] font-bold text-[#202224]">Active Custom Fields</div>
-                {orgSettings.customFields.map((cf) => (
-                  <div key={cf.label} className="p-3 rounded-[8px] border border-[#E5E7EB] flex justify-between text-[13px]">
-                    <span><strong>{cf.label}</strong> ({cf.entity})</span>
-                    <span className="text-[#6B7280]">{cf.type}</span>
-                  </div>
-                ))}
               </div>
             </>
           )}
