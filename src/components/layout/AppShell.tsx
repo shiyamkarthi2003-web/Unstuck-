@@ -636,7 +636,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Navigation Bar */}
-        <header className="h-16 bg-[var(--color-bg-topbar)] border-b border-[var(--color-border)] px-4 lg:px-6 flex items-center justify-between gap-3 sticky top-0 z-10">
+        <header className="h-16 bg-[var(--color-bg-topbar)] border-b border-[var(--color-border)] px-4 lg:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
@@ -710,8 +710,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </Button>
               {quickCreateOpen && (
                 <>
-                  <div className="fixed inset-0 z-20" onClick={() => setQuickCreateOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-56 bg-white border border-[#E5E7EB] rounded-[10px] shadow-xl z-30 py-1.5 text-[13px]">
+                  <div className="fixed inset-0 z-30" onClick={() => setQuickCreateOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-56 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[10px] shadow-xl z-40 py-1.5 text-[13px]">
                     <div className="px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#9CA3AF]">
                       Create New
                     </div>
@@ -805,8 +805,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
               {profileMenuOpen && (
                 <>
-                  <div className="fixed inset-0 z-20" onClick={() => setProfileMenuOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-64 bg-white border border-[#E5E7EB] rounded-[10px] shadow-xl z-30 py-2 text-[13px]">
+                  <div className="fixed inset-0 z-30" onClick={() => setProfileMenuOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-64 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[10px] shadow-xl z-40 py-2 text-[13px]">
                     <div className="px-3.5 py-2 border-b border-[#E5E7EB]">
                       <div className="font-bold text-[#202224]">{currentUser.name}</div>
                       <div className="text-[11.5px] text-[#6B7280]">{currentUser.workEmail}</div>
