@@ -51,6 +51,7 @@ import { ROLE_LABELS } from '../../data/seedData';
 import { NavSection, RoleKey } from '../../types';
 import { formatINR } from '../../utils/formatters';
 import { Avatar, Button, Drawer, Modal, StatusBadge } from '../ui/Primitives';
+import { UnstuckLogo } from '../ui/UnstuckLogo';
 
 interface NavItemConfig {
   id: NavSection;
@@ -392,21 +393,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <button
           type="button"
           onClick={() => navigate('dashboard')}
-          className="flex items-center gap-2 cursor-pointer focus-ring rounded-[6px]"
+          className="flex items-center cursor-pointer focus-ring rounded-[6px]"
         >
-          <div className="w-8 h-8 rounded-[8px] bg-[#2D60D3] flex items-center justify-center text-white font-bold text-[15px] tracking-tight shrink-0">
-            U
-          </div>
-          {!collapsed && (
-            <div className="text-left">
-              <div className="text-[17px] font-bold tracking-tight text-[#202224] leading-none">
-                UNSTUCK
-              </div>
-              <div className="text-[10px] font-semibold text-[#6B7280] tracking-wider uppercase mt-0.5">
-                HRMS + CRM
-              </div>
-            </div>
-          )}
+          <UnstuckLogo showWordmark={!collapsed} showSubtitle={!collapsed} size="sm" />
         </button>
         <button
           type="button"
@@ -560,15 +549,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return (
       <div className="min-h-screen bg-[var(--color-bg-app)] text-[var(--color-text-primary)] flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[14px] shadow-[var(--shadow-popover)] p-7 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[10px] bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-[18px]">
-              U
-            </div>
-            <div>
-              <div className="text-[18px] font-bold text-[var(--color-text-primary)] leading-tight">UNSTUCK</div>
-              <div className="text-[11.5px] font-semibold text-[var(--color-text-secondary)]">
-                {orgSettings.name} · Workspace Sign In
-              </div>
+          <div className="flex flex-col gap-1.5">
+            <UnstuckLogo size="md" />
+            <div className="text-[12px] font-semibold text-[var(--color-text-secondary)]">
+              {orgSettings.name} · Workspace Sign In
             </div>
           </div>
 

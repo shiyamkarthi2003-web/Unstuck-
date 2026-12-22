@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext';
 import { LeaveType } from '../types';
 import { diffDaysInclusive, formatDate, formatMinutes, TODAY_ISO } from '../utils/formatters';
 import { Avatar, Button, FormField, Input, Select, StatusBadge, Textarea } from '../components/ui/Primitives';
+import { UnstuckLogo } from '../components/ui/UnstuckLogo';
 import { LivePulseBeacon, ShiftRadialGauge, UNSTUCK_EASE, UNSTUCK_SPRING } from '../components/ui/MotionPrimitives';
 
 /* =========================================================
@@ -117,12 +118,7 @@ export const MobileWorkspacePage: React.FC = () => {
         <div className="w-full max-w-[430px] bg-[#F5F6FA] border-[6px] border-[#202224] rounded-[32px] shadow-2xl overflow-hidden flex flex-col h-[760px]">
           {/* Stitch Mobile Top Bar (h-14) */}
           <div className="h-14 bg-white px-4 border-b border-[#E5E7EB] flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-[7px] bg-[#2D60D3] text-white font-bold text-[13px] flex items-center justify-center">
-                U
-              </div>
-              <span className="text-[15px] font-bold text-[#202224]">UNSTUCK</span>
-            </div>
+            <UnstuckLogo size="sm" />
             <div className="flex items-center gap-2">
               <button
                 type="button"
