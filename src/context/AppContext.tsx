@@ -290,7 +290,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const switchRole = (role: RoleKey) => {
-    const targetEmpId = ROLE_DEFAULT_EMPLOYEE[role] ?? 'emp-1';
+    const mappedId = ROLE_DEFAULT_EMPLOYEE[role] ?? 'emp-1';
+    const matchedEmp = state.employees.find((e) => e.id === mappedId) ?? state.employees[0];
+    const targetEmpId = matchedEmp?.id ?? mappedId;
     setState((prev) => ({
       ...prev,
       currentRole: role,
@@ -298,11 +300,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activePage: 'dashboard',
       selectedId: null,
     }));
-    const emp = state.employees.find((e) => e.id === targetEmpId);
     pushToast({
       type: 'info',
       title: `Switched workspace view`,
-      message: `Signed in as ${emp?.name ?? 'User'} (${role.replace('_', ' ').toUpperCase()})`,
+      message: `Signed in as ${matchedEmp?.name ?? 'User'} (${role.replace('_', ' ').toUpperCase()})`,
     });
   };
 

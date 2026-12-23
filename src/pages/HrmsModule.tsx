@@ -432,15 +432,15 @@ export const AddEmployeeWizardPage: React.FC = () => {
     email: '',
     address: '',
     empCode: `EMP-0${employees.length + 80}`,
-    departmentId: departments[0]?.id ?? 'dept-1',
+    departmentId: departments[0]?.id ?? 'Design',
     designation: 'UI/UX Designer',
-    managerId: 'emp-2',
+    managerId: employees[0]?.id ?? '',
     employmentType: 'Full-time' as EmploymentType,
     joiningDate: TODAY_ISO,
     workLocation: 'Bengaluru HQ',
     status: 'Active' as EmploymentStatus,
     workEmail: '',
-    shiftId: shifts[0]?.id ?? 'shift-1',
+    shiftId: shifts[0]?.id ?? 'General Studio Shift',
     probationMonths: 3,
     monthlySalaryINR: 85000,
     resumeUploaded: true,
@@ -500,7 +500,7 @@ export const AddEmployeeWizardPage: React.FC = () => {
       avatarColor: colors[employees.length % colors.length],
       initials: getInitials(form.name),
       departmentId: form.departmentId,
-      department: dept?.name ?? 'Design',
+      department: dept?.name ?? (departments.length === 0 ? form.departmentId : 'Design'),
       designation: form.designation,
       managerId: mgr?.id ?? null,
       managerName: mgr?.name ?? '—',
@@ -624,9 +624,15 @@ export const AddEmployeeWizardPage: React.FC = () => {
             </FormField>
             <FormField label="Department" required>
               <Select value={form.departmentId} onChange={(e) => setForm({ ...form, departmentId: e.target.value })}>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>{d.name}</option>
-                ))}
+                {departments.length > 0
+                  ? departments.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))
+                  : ['Executive', 'Design', 'Development', 'Marketing', 'Sales', 'Human Resources', 'Finance', 'Operations'].map(
+                      (name) => (
+                        <option key={name} value={name}>{name}</option>
+                      )
+                    )}
               </Select>
             </FormField>
             <FormField label="Designation" required error={errors.designation}>
@@ -673,9 +679,13 @@ export const AddEmployeeWizardPage: React.FC = () => {
             </FormField>
             <FormField label="Assigned Shift">
               <Select value={form.shiftId} onChange={(e) => setForm({ ...form, shiftId: e.target.value })}>
-                {shifts.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} ({s.startTime}–{s.endTime})</option>
-                ))}
+                {shifts.length > 0 ? (
+                  shifts.map((s) => (
+                    <option key={s.id} value={s.id}>{s.name} ({s.startTime}–{s.endTime})</option>
+                  ))
+                ) : (
+                  <option value="General Studio Shift">General Studio Shift (09:30–18:30)</option>
+                )}
               </Select>
             </FormField>
             <FormField label="Probation Period (Months)">
@@ -1256,9 +1266,13 @@ export const DepartmentsPage: React.FC = () => {
           </FormField>
           <FormField label="Department">
             <Select value={desDeptId} onChange={(e) => setDesDeptId(e.target.value)}>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>{d.name}</option>
-              ))}
+              {departments.length > 0
+                ? departments.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))
+                : ['Executive', 'Design', 'Development', 'Marketing', 'Sales', 'Human Resources', 'Finance'].map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
             </Select>
           </FormField>
           <FormField label="Level">

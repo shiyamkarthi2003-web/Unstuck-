@@ -3,6 +3,7 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  Briefcase,
   Building2,
   Calendar,
   CheckCircle2,
@@ -17,6 +18,7 @@ import {
   Search,
   Sparkles,
   UserCheck,
+  Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ActivityType, DealStage, LeadSource, LeadStatus, Priority, TaskStatus } from '../types';
@@ -464,9 +466,23 @@ export const LeadsPage: React.FC = () => {
 export const LeadDetailPage: React.FC = () => {
   const { selectedId, leads, activities, convertLead, updateLead, addActivity, currentUser, navigate } = useApp();
   const lead = leads.find((l) => l.id === selectedId) ?? leads[0];
-  const leadActs = activities.filter((a) => a.relatedId === lead.id);
   const [noteOpen, setNoteOpen] = useState<ActivityType | null>(null);
   const [actTitle, setActTitle] = useState('');
+
+  if (!lead) {
+    return (
+      <div className="space-y-4">
+        <Button variant="tertiary" size="sm" onClick={() => navigate('leads')}>← Back to Leads</Button>
+        <EmptyState
+          icon={<Sparkles className="w-5 h-5" />}
+          title="No leads yet"
+          description="Create your first lead to view its profile and sales timeline."
+          action={<Button onClick={() => navigate('leads')}>Go to Leads</Button>}
+        />
+      </div>
+    );
+  }
+  const leadActs = activities.filter((a) => a.relatedId === lead.id);
 
   return (
     <div className="space-y-6">
@@ -791,7 +807,11 @@ export const ContactsPage: React.FC = () => {
           <FormField label="Job Title"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="VP Marketing" /></FormField>
           <FormField label="Company">
             <Select value={compId} onChange={(e) => setCompId(e.target.value)}>
-              {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {companies.length > 0 ? (
+                companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)
+              ) : (
+                <option value="">Standalone Contact</option>
+              )}
             </Select>
           </FormField>
           <FormField label="Email" required><Input value={email} onChange={(e) => setEmail(e.target.value)} /></FormField>
@@ -805,6 +825,19 @@ export const ContactsPage: React.FC = () => {
 export const ContactDetailPage: React.FC = () => {
   const { selectedId, contacts, deals, activities, navigate } = useApp();
   const contact = contacts.find((c) => c.id === selectedId) ?? contacts[0];
+  if (!contact) {
+    return (
+      <div className="space-y-4">
+        <Button variant="tertiary" size="sm" onClick={() => navigate('contacts')}>← Back to Contacts</Button>
+        <EmptyState
+          icon={<Users className="w-5 h-5" />}
+          title="No contacts yet"
+          description="Add a contact to view their details, deals, and communication timeline."
+          action={<Button onClick={() => navigate('contacts')}>Go to Contacts</Button>}
+        />
+      </div>
+    );
+  }
   const relDeals = deals.filter((d) => d.companyId === contact.companyId);
   const relActs = activities.filter((a) => a.relatedId === contact.id || a.companyName === contact.companyName);
 
@@ -1078,6 +1111,19 @@ export const CompaniesPage: React.FC = () => {
 export const CompanyDetailPage: React.FC = () => {
   const { selectedId, companies, contacts, deals, navigate } = useApp();
   const company = companies.find((c) => c.id === selectedId) ?? companies[0];
+  if (!company) {
+    return (
+      <div className="space-y-4">
+        <Button variant="tertiary" size="sm" onClick={() => navigate('companies')}>← Back to Companies</Button>
+        <EmptyState
+          icon={<Building2 className="w-5 h-5" />}
+          title="No companies yet"
+          description="Add a company account to view its contacts, deals, and interactions."
+          action={<Button onClick={() => navigate('companies')}>Go to Companies</Button>}
+        />
+      </div>
+    );
+  }
   const compContacts = contacts.filter((ct) => ct.companyId === company.id);
   const compDeals = deals.filter((d) => d.companyId === company.id);
 
@@ -1383,7 +1429,11 @@ export const DealsPipelinePage: React.FC = () => {
           <FormField label="Deal Name" required><Input value={dealName} onChange={(e) => setDealName(e.target.value)} placeholder="e.g., Q1 Brand Refresh Retainer" /></FormField>
           <FormField label="Company">
             <Select value={dealCompanyId} onChange={(e) => setDealCompanyId(e.target.value)}>
-              {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {companies.length > 0 ? (
+                companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)
+              ) : (
+                <option value="">Direct / Unassigned Company</option>
+              )}
             </Select>
           </FormField>
           <div className="grid grid-cols-2 gap-3">
@@ -1404,8 +1454,21 @@ export const DealsPipelinePage: React.FC = () => {
 export const DealDetailPage: React.FC = () => {
   const { selectedId, deals, activities, moveDealStage, addActivity, currentUser, navigate } = useApp();
   const deal = deals.find((d) => d.id === selectedId) ?? deals[0];
-  const dealActs = activities.filter((a) => a.relatedId === deal.id);
   const [actTitle, setActTitle] = useState('');
+  if (!deal) {
+    return (
+      <div className="space-y-4">
+        <Button variant="tertiary" size="sm" onClick={() => navigate('deals')}>← Back to Pipeline</Button>
+        <EmptyState
+          icon={<Briefcase className="w-5 h-5" />}
+          title="No deals yet"
+          description="Create a deal in your pipeline to track stage progress and sales activities."
+          action={<Button onClick={() => navigate('deals')}>Go to Pipeline</Button>}
+        />
+      </div>
+    );
+  }
+  const dealActs = activities.filter((a) => a.relatedId === deal.id);
 
   return (
     <div className="space-y-6">
@@ -1632,7 +1695,11 @@ export const ActivitiesPage: React.FC = () => {
           <FormField label="Title" required><Input value={title} onChange={(e) => setTitle(e.target.value)} /></FormField>
           <FormField label="Related Deal">
             <Select value={dealId} onChange={(e) => setDealId(e.target.value)}>
-              {deals.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              {deals.length > 0 ? (
+                deals.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)
+              ) : (
+                <option value="">General CRM Activity</option>
+              )}
             </Select>
           </FormField>
           <FormField label="Assign Employee">

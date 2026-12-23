@@ -56,7 +56,17 @@ export const MobileWorkspacePage: React.FC = () => {
 
   const myToday = attendance.find((a) => a.employeeId === currentUser.id && a.date === TODAY_ISO);
   const myHistory = attendance.filter((a) => a.employeeId === currentUser.id);
-  const myBal = leaveBalances.find((b) => b.employeeId === currentUser.id) ?? leaveBalances[0];
+  const myBal = leaveBalances.find((b) => b.employeeId === currentUser.id) ??
+    leaveBalances[0] ?? {
+      employeeId: currentUser.id,
+      balances: {
+        'Casual Leave': { total: 12, used: 0, pending: 0 },
+        'Sick Leave': { total: 8, used: 0, pending: 0 },
+        'Earned Leave': { total: 15, used: 0, pending: 0 },
+        'Paid Leave': { total: 5, used: 0, pending: 0 },
+        'Unpaid Leave': { total: 0, used: 0, pending: 0 },
+      },
+    };
   const myTasks = tasks.filter((t) => t.assignedEmployeeId === currentUser.id || t.status !== 'Completed');
   const unreadNotifs = notifications.filter((n) => !n.read).length;
 

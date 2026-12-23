@@ -61,7 +61,17 @@ export const LeaveModulePage: React.FC = () => {
   const canApprove = hasPermission('leave', 'approve');
   const canManage = hasPermission('leave', 'manage');
 
-  const myBalance = leaveBalances.find((b) => b.employeeId === currentUser.id) ?? leaveBalances[0];
+  const myBalance = leaveBalances.find((b) => b.employeeId === currentUser.id) ??
+    leaveBalances[0] ?? {
+      employeeId: currentUser.id,
+      balances: {
+        'Casual Leave': { total: 12, used: 0, pending: 0 },
+        'Sick Leave': { total: 8, used: 0, pending: 0 },
+        'Earned Leave': { total: 15, used: 0, pending: 0 },
+        'Paid Leave': { total: 5, used: 0, pending: 0 },
+        'Unpaid Leave': { total: 0, used: 0, pending: 0 },
+      },
+    };
   const calculatedDays = halfDay ? 0.5 : diffDaysInclusive(startDate, endDate);
 
   const pendingList = leaveRequests.filter((l) => l.status === 'Pending');
