@@ -141,6 +141,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     mobilePreview,
     setMobilePreview,
     pushToast,
+    resetDemoData,
   } = useApp();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -1003,8 +1004,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                         type="button"
                         onClick={() => {
                           setProfileMenuOpen(false);
+                          resetDemoData(true);
                           updateLoggedOut(true);
-                          pushToast({ type: 'info', title: 'Logged out', message: `Signed out of ${orgSettings.name}` });
+                          pushToast({ type: 'info', title: 'Logged out', message: 'Signed out. Ready to sign in to Northstar Creative Studio.' });
                         }}
                         className="w-full text-left px-3.5 py-2 hover:bg-[#FEF2F2] text-[#DC5252] flex items-center gap-2 font-semibold cursor-pointer"
                       >

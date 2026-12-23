@@ -137,7 +137,7 @@ interface AppContextValue extends AppState {
   setMobilePreview: (enabled: boolean) => void;
   switchRole: (role: RoleKey) => void;
   hasPermission: (module: ModuleKey, action?: PermissionAction) => boolean;
-  resetDemoData: () => void;
+  resetDemoData: (silent?: boolean) => void;
   createNewOrganization: (params: {
     ownerName: string;
     ownerEmail: string;
@@ -314,10 +314,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return perms.includes(action) || perms.includes('manage');
   };
 
-  const resetDemoData = () => {
+  const resetDemoData = (silent = false) => {
     localStorage.removeItem(STORAGE_KEY);
     setState(DEFAULT_STATE);
-    pushToast({ type: 'info', title: 'Demo data restored', message: 'Northstar Creative Studio workspace reset.' });
+    if (!silent) {
+      pushToast({ type: 'info', title: 'Demo data restored', message: 'Northstar Creative Studio workspace reset.' });
+    }
   };
 
   const createNewOrganization: AppContextValue['createNewOrganization'] = ({
