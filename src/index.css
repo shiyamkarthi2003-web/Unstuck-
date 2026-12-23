@@ -411,4 +411,74 @@ html.dark .text-\[\#1D4ED8\] {
   }
 }
 
+/* --------------------------------------------------------------------------
+   Onboarding Light-Theme Lock (always crisp Light Theme regardless of app mode)
+   -------------------------------------------------------------------------- */
+html.dark [data-onboarding-light="true"] {
+  color-scheme: light;
+  background-color: #F5F6FA;
+  color: #202224;
+}
+html.dark [data-onboarding-light="true"] .bg-white {
+  background-color: #FFFFFF;
+}
+html.dark [data-onboarding-light="true"] .bg-\[\#F5F6FA\] {
+  background-color: #F5F6FA;
+}
+html.dark [data-onboarding-light="true"] .bg-\[\#F8FAFC\] {
+  background-color: #F8FAFC;
+}
+html.dark [data-onboarding-light="true"] .bg-\[\#F1F5F9\] {
+  background-color: #F1F5F9;
+}
+html.dark [data-onboarding-light="true"] .bg-\[\#EEF4FF\],
+html.dark [data-onboarding-light="true"] .bg-\[\#EEF4FF\]\/60 {
+  background-color: #EEF4FF;
+}
+html.dark [data-onboarding-light="true"] .bg-\[\#EBF9F3\] {
+  background-color: #EBF9F3;
+}
+html.dark [data-onboarding-light="true"] .bg-\[\#FEF1F1\] {
+  background-color: #FEF1F1;
+}
+html.dark [data-onboarding-light="true"] .text-\[\#202224\] {
+  color: #202224;
+}
+html.dark [data-onboarding-light="true"] .text-\[\#4B5563\] {
+  color: #4B5563;
+}
+html.dark [data-onboarding-light="true"] .text-\[\#6B7280\] {
+  color: #6B7280;
+}
+html.dark [data-onboarding-light="true"] .text-\[\#9CA3AF\] {
+  color: #9CA3AF;
+}
+html.dark [data-onboarding-light="true"] .text-\[\#4379EE\] {
+  color: #4379EE;
+}
+html.dark [data-onboarding-light="true"] .text-\[\#1157CB\] {
+  color: #1157CB;
+}
+html.dark [data-onboarding-light="true"] .text-\[\#16A36A\],
+html.dark [data-onboarding-light="true"] .text-\[\#005232\] {
+  color: #16A36A;
+}
+html.dark [data-onboarding-light="true"] .text-\[\#DC5252\] {
+  color: #DC5252;
+}
+html.dark [data-onboarding-light="true"] .border-\[\#E5E7EB\] {
+  border-color: #E5E7EB;
+}
+html.dark [data-onboarding-light="true"] .border-\[\#D1D5DB\] {
+  border-color: #D1D5DB;
+}
+html.dark [data-onboarding-light="true"] .border-\[\#4379EE\] {
+  border-color: #4379EE;
+}
+html.dark [data-onboarding-light="true"] input,
+html.dark [data-onboarding-light="true"] select {
+  color-scheme: light;
+}
+
+
 

@@ -41,6 +41,7 @@ export const DashboardPage: React.FC = () => {
     activities,
     tasks,
     navigate,
+    isNewOrg,
   } = useApp();
 
   const [dateRange, setDateRange] = useState<'today' | 'week' | 'month'>('today');
@@ -61,29 +62,39 @@ export const DashboardPage: React.FC = () => {
   const deltaLeads = Math.max(0, leads.length - 4);
   const deltaOpenDeals = Math.max(0, deals.filter((d) => d.stage !== 'Won' && d.stage !== 'Lost').length - 8);
 
-  const totalStaffCount = 128 + deltaEmployees;
-  const presentCount = 114 + deltaCheckedIn;
-  const lateCount = 4;
-  const absentCount = 2;
-  const onLeaveCount = 6 + deltaLeave;
+  const totalStaffCount = isNewOrg ? employees.length : 128 + deltaEmployees;
+  const presentCount = isNewOrg
+    ? todayAtt.filter((a) => a.status === 'Present' || a.status === 'Late').length
+    : 114 + deltaCheckedIn;
+  const lateCount = isNewOrg ? todayAtt.filter((a) => a.status === 'Late').length : 4;
+  const absentCount = isNewOrg ? todayAtt.filter((a) => a.status === 'Absent').length : 2;
+  const onLeaveCount = isNewOrg
+    ? todayAtt.filter((a) => a.status === 'On Leave').length
+    : 6 + deltaLeave;
   const notCheckedInCount = Math.max(0, totalStaffCount - presentCount - onLeaveCount - absentCount);
 
-  const activeEmployees = 124 + deltaEmployees;
-  const probationCount = 4;
+  const activeEmployees = isNewOrg
+    ? employees.filter((e) => e.status === 'Active').length
+    : 124 + deltaEmployees;
+  const probationCount = isNewOrg
+    ? employees.filter((e) => e.status === 'Probation').length
+    : 4;
   const attendancePct = Number(((presentCount / Math.max(1, totalStaffCount)) * 100).toFixed(1));
 
   const pendingLeaves = leaveRequests.filter((l) => l.status === 'Pending');
   const pendingCorrections = corrections.filter((c) => c.status === 'Pending');
-  const activeLeadsCount = 84 + deltaLeads;
+  const activeLeadsCount = isNewOrg ? leads.length : 84 + deltaLeads;
   const openDeals = deals.filter((d) => d.stage !== 'Won' && d.stage !== 'Lost');
-  const openDealsCount = 27 + deltaOpenDeals;
+  const openDealsCount = isNewOrg ? openDeals.length : 27 + deltaOpenDeals;
   const wonDeals = deals.filter((d) => d.stage === 'Won');
   const lostDeals = deals.filter((d) => d.stage === 'Lost');
   const livePipelineVal = openDeals.reduce((sum, d) => sum + d.valueINR, 0);
-  const pipelineValue = 4860000 + (livePipelineVal - 4800000);
-  const wonValue = 600000 + Math.max(0, wonDeals.reduce((sum, d) => sum + d.valueINR, 0) - 530000);
+  const pipelineValue = isNewOrg ? livePipelineVal : 4860000 + (livePipelineVal - 4800000);
+  const wonValue = isNewOrg
+    ? wonDeals.reduce((sum, d) => sum + d.valueINR, 0)
+    : 600000 + Math.max(0, wonDeals.reduce((sum, d) => sum + d.valueINR, 0) - 530000);
   const lostValue = lostDeals.reduce((sum, d) => sum + d.valueINR, 0);
-  const attentionDealsCount = 4;
+  const attentionDealsCount = isNewOrg ? 0 : 4;
 
   const upcomingMeetings = activities
     .filter((a) => a.type === 'Meeting' && a.status !== 'Completed')
@@ -97,6 +108,26 @@ export const DashboardPage: React.FC = () => {
   const isHR = currentRole === 'hr_admin' || currentRole === 'hr_manager';
 
   const stageBars = useMemo(() => {
+    if (isNewOrg) {
+      const stages = [
+        { key: 'New', color: '#3C77C5', text: 'var(--color-text-primary)' },
+        { key: 'Qualified', color: '#4379EE', text: 'var(--color-text-primary)' },
+        { key: 'Proposal', color: '#2D60D3', text: 'var(--color-text-primary)' },
+        { key: 'Negotiation', color: '#9D6D28', text: 'var(--color-text-primary)' },
+        { key: 'Won', color: '#16A36A', text: 'var(--color-on-success-soft)' },
+      ] as const;
+      return stages.map((st) => {
+        const list = deals.filter((d) => d.stage === st.key);
+        const val = list.reduce((sum, d) => sum + d.valueINR, 0);
+        return {
+          label: `${st.key} (${list.length})`,
+          valueLabel: formatINR(val),
+          percent: val > 0 ? Math.max(8, Math.round((val / Math.max(1, pipelineValue)) * 100)) : 0,
+          barColor: st.color,
+          textColor: st.text,
+        };
+      });
+    }
     const stages = [
       { key: 'New', count: 8, val: 620000, pct: 42, color: '#3C77C5', text: 'var(--color-text-primary)' },
       { key: 'Qualified', count: 7, val: 1140000, pct: 76, color: '#4379EE', text: 'var(--color-text-primary)' },
@@ -111,7 +142,7 @@ export const DashboardPage: React.FC = () => {
       barColor: st.color,
       textColor: st.text,
     }));
-  }, [deals]);
+  }, [deals, isNewOrg, pipelineValue]);
 
   return (
     <div className="space-y-6">

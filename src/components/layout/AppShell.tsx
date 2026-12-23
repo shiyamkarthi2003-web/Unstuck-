@@ -52,6 +52,7 @@ import { NavSection, RoleKey } from '../../types';
 import { formatINR } from '../../utils/formatters';
 import { Avatar, Button, Drawer, Modal, StatusBadge } from '../ui/Primitives';
 import { UnstuckLogo } from '../ui/UnstuckLogo';
+import { OnboardingFlow } from '../../pages/OnboardingFlow';
 
 interface NavItemConfig {
   id: NavSection;
@@ -153,6 +154,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [orgMenuOpen, setOrgMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [loggedOut, setLoggedOut] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const pendingLeavesCount = leaveRequests.filter((l) => l.status === 'Pending').length;
@@ -442,6 +444,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               >
                 Organization Settings
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOrgMenuOpen(false);
+                  setOnboardingOpen(true);
+                }}
+                className="w-full text-left px-2.5 py-1.5 rounded-[6px] text-[#6B7280] hover:bg-[#F8FAFC] hover:text-[#202224] cursor-pointer flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#4379EE]" />
+                New Organization Setup
+              </button>
             </div>
           )}
         </div>
@@ -545,6 +558,22 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     </div>
   );
 
+  if (onboardingOpen) {
+    return (
+      <OnboardingFlow
+        onComplete={() => {
+          setOnboardingOpen(false);
+          setLoggedOut(false);
+        }}
+        onExit={() => setOnboardingOpen(false)}
+        onSignInInstead={() => {
+          setOnboardingOpen(false);
+          setLoggedOut(true);
+        }}
+      />
+    );
+  }
+
   if (loggedOut) {
     return (
       <div className="min-h-screen bg-[var(--color-bg-app)] text-[var(--color-text-primary)] flex items-center justify-center p-4">
@@ -593,6 +622,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           >
             Sign In to Workspace
           </Button>
+          <p className="text-center text-[12.5px] text-[var(--color-text-secondary)]">
+            New to UNSTUCK?{' '}
+            <button
+              type="button"
+              onClick={() => setOnboardingOpen(true)}
+              className="text-[var(--color-primary)] font-semibold hover:underline cursor-pointer"
+            >
+              Create an organization
+            </button>
+          </p>
         </div>
       </div>
     );

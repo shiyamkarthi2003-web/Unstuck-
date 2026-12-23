@@ -90,6 +90,7 @@ interface AppState {
   notifications: NotificationItem[];
   orgSettings: OrganizationSettings;
   themeMode: ThemeMode;
+  isNewOrg: boolean;
 }
 
 const STORAGE_KEY = 'unstuck_saas_state_v2';
@@ -122,6 +123,7 @@ const DEFAULT_STATE: AppState = {
   notifications: INITIAL_NOTIFICATIONS,
   orgSettings: INITIAL_ORG_SETTINGS,
   themeMode: 'light',
+  isNewOrg: false,
 };
 
 interface AppContextValue extends AppState {
@@ -136,6 +138,13 @@ interface AppContextValue extends AppState {
   switchRole: (role: RoleKey) => void;
   hasPermission: (module: ModuleKey, action?: PermissionAction) => boolean;
   resetDemoData: () => void;
+  createNewOrganization: (params: {
+    ownerName: string;
+    ownerEmail: string;
+    orgName: string;
+    timezone: string;
+    inviteCount: number;
+  }) => void;
 
   // HRMS
   addEmployee: (emp: Omit<Employee, 'id'>) => void;
@@ -306,6 +315,120 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.removeItem(STORAGE_KEY);
     setState(DEFAULT_STATE);
     pushToast({ type: 'info', title: 'Demo data restored', message: 'Northstar Creative Studio workspace reset.' });
+  };
+
+  const createNewOrganization: AppContextValue['createNewOrganization'] = ({
+    ownerName,
+    ownerEmail,
+    orgName,
+    timezone,
+    inviteCount,
+  }) => {
+    const cleanName = ownerName.trim() || 'Workspace Owner';
+    const cleanEmail = ownerEmail.trim() || 'admin@company.in';
+    const cleanOrg = orgName.trim() || 'New Organization';
+    const parts = cleanName.split(/\s+/).filter(Boolean);
+    const initials =
+      parts.length >= 2
+        ? (parts[0][0] + parts[1][0]).toUpperCase()
+        : cleanName.slice(0, 2).toUpperCase();
+
+    const ownerEmployee: Employee = {
+      id: 'emp-owner-1',
+      empCode: 'EMP-001',
+      name: cleanName,
+      initials,
+      avatarColor: '#4379EE',
+      email: cleanEmail,
+      workEmail: cleanEmail,
+      phone: '',
+      gender: 'Other',
+      dob: '',
+      address: '',
+      departmentId: '',
+      department: 'Executive',
+      designation: 'Founder & Admin',
+      managerId: null,
+      managerName: '—',
+      employmentType: 'Full-time',
+      joiningDate: TODAY_ISO,
+      workLocation: 'Head Office',
+      status: 'Active',
+      shiftId: '',
+      shiftName: 'General Shift',
+      probationMonths: 0,
+      monthlySalaryINR: 0,
+      role: 'super_admin',
+      performanceRating: 0,
+      goalsCompleted: 0,
+      goalsTotal: 0,
+      lastReviewDate: TODAY_ISO,
+    };
+
+    const freshState: AppState = {
+      activePage: 'dashboard',
+      selectedId: null,
+      currentRole: 'super_admin',
+      currentEmployeeId: ownerEmployee.id,
+      mobilePreview: false,
+      employees: [ownerEmployee],
+      departments: [],
+      designations: [],
+      documents: [],
+      shifts: [],
+      holidays: [],
+      attendance: [],
+      corrections: [],
+      leaveBalances: [],
+      leaveRequests: [],
+      leads: [],
+      contacts: [],
+      companies: [],
+      deals: [],
+      activities: [],
+      tasks: [],
+      automations: [],
+      executions: [],
+      rolePermissions: INITIAL_ROLE_PERMISSIONS,
+      notifications: [
+        {
+          id: `notif-welcome-${Date.now()}`,
+          category: 'System',
+          title: `Welcome to ${cleanOrg}`,
+          message:
+            inviteCount > 0
+              ? `Your fresh workspace is ready and ${inviteCount} team invitation(s) have been queued.`
+              : 'Your fresh workspace is ready. Start adding employees, attendance rules, and CRM leads.',
+          timestamp: 'Just now',
+          read: false,
+          targetPage: 'dashboard',
+        },
+      ],
+      orgSettings: {
+        ...INITIAL_ORG_SETTINGS,
+        name: cleanOrg,
+        tagline: 'Connected HRMS + CRM Workspace',
+        address: '',
+        gstin: '',
+        timezone: timezone || INITIAL_ORG_SETTINGS.timezone,
+        customFields: [],
+        integrations: INITIAL_ORG_SETTINGS.integrations.map((i) => ({
+          ...i,
+          connected: false,
+          lastSync: undefined,
+        })),
+      },
+      themeMode: state.themeMode,
+      isNewOrg: true,
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(freshState));
+    setState(freshState);
+    pushToast({
+      type: 'success',
+      title: `${cleanOrg} created`,
+      message: 'Fresh empty workspace initialized.',
+    });
   };
 
   // HRMS Actions
@@ -865,6 +988,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         switchRole,
         hasPermission,
         resetDemoData,
+        createNewOrganization,
         addEmployee,
         updateEmployee,
         addDepartment,
