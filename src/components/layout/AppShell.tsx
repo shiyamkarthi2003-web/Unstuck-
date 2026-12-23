@@ -153,8 +153,31 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [orgMenuOpen, setOrgMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [loggedOut, setLoggedOut] = useState(false);
+  const [loggedOut, setLoggedOut] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('unstuck_logged_out_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [loginEmail, setLoginEmail] = useState('');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+
+  const updateLoggedOut = (val: boolean) => {
+    setLoggedOut(val);
+    try {
+      if (val) localStorage.setItem('unstuck_logged_out_v1', 'true');
+      else localStorage.removeItem('unstuck_logged_out_v1');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  useEffect(() => {
+    if (loggedOut) {
+      setLoginEmail(currentUser.workEmail);
+    }
+  }, [loggedOut, currentUser.workEmail]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const pendingLeavesCount = leaveRequests.filter((l) => l.status === 'Pending').length;
@@ -578,12 +601,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <OnboardingFlow
         onComplete={() => {
           setOnboardingOpen(false);
-          setLoggedOut(false);
+          updateLoggedOut(false);
         }}
         onExit={() => setOnboardingOpen(false)}
         onSignInInstead={() => {
           setOnboardingOpen(false);
-          setLoggedOut(true);
+          updateLoggedOut(true);
         }}
       />
     );
@@ -614,7 +637,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <label className="block text-[12px] font-semibold text-[var(--color-text-secondary)] mb-1">Work Email</label>
               <input
                 type="email"
-                defaultValue={currentUser.workEmail}
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
                 className="w-full h-9 px-3 text-[13px] bg-[var(--color-bg-input)] text-[var(--color-text-primary)] rounded-[7px] border border-[var(--color-border-input)] focus:outline-none focus:border-[var(--color-brand-blue)]"
               />
             </div>
@@ -631,7 +655,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <Button
             className="w-full"
             onClick={() => {
-              setLoggedOut(false);
+              updateLoggedOut(false);
               pushToast({ type: 'success', title: `Signed in as ${currentUser.name}`, message: ROLE_LABELS[currentRole] });
             }}
           >
@@ -979,7 +1003,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                         type="button"
                         onClick={() => {
                           setProfileMenuOpen(false);
-                          setLoggedOut(true);
+                          updateLoggedOut(true);
                           pushToast({ type: 'info', title: 'Logged out', message: `Signed out of ${orgSettings.name}` });
                         }}
                         className="w-full text-left px-3.5 py-2 hover:bg-[#FEF2F2] text-[#DC5252] flex items-center gap-2 font-semibold cursor-pointer"
