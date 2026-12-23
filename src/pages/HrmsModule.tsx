@@ -52,7 +52,7 @@ import {
    1. EMPLOYEE DIRECTORY (TABLE + GRID VIEW)
    ========================================================= */
 export const EmployeeDirectoryPage: React.FC = () => {
-  const { employees, departments, navigate, updateEmployee, hasPermission, pushToast } = useApp();
+  const { employees, departments, navigate, updateEmployee, hasPermission, pushToast, isNewOrg, orgSettings } = useApp();
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('All');
@@ -112,8 +112,8 @@ export const EmployeeDirectoryPage: React.FC = () => {
     <div className="space-y-5">
       <PageHeader
         title="Employees"
-        subtitle="Manage employee lifecycle, reporting lines, and department structure at Northstar Creative Studio"
-        badge={<StatusBadge label={`${128 + Math.max(0, employees.length - 14)} total`} tone="info" showIcon={false} />}
+        subtitle={`Manage employee lifecycle, reporting lines, and department structure at ${orgSettings.name}`}
+        badge={<StatusBadge label={`${isNewOrg ? employees.length : 128 + Math.max(0, employees.length - 14)} total`} tone="info" showIcon={false} />}
         actions={
           <>
             <Button variant="secondary" iconLeft={<Network className="w-4 h-4" />} onClick={() => navigate('org-chart')}>
@@ -158,8 +158,11 @@ export const EmployeeDirectoryPage: React.FC = () => {
               }}
             >
               <option value="All">All Departments</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.name}>{d.name}</option>
+              {(departments.length > 0
+                ? departments.map((d) => d.name)
+                : Array.from(new Set(employees.map((e) => e.department).filter(Boolean)))
+              ).map((dName) => (
+                <option key={dName} value={dName}>{dName}</option>
               ))}
             </Select>
             <Select
@@ -207,7 +210,7 @@ export const EmployeeDirectoryPage: React.FC = () => {
         <EmptyState
           icon={<Users className="w-5 h-5" />}
           title="No employees match these filters"
-          description="Clear search or department filters to view the full Northstar Creative Studio roster."
+          description={`Clear search or department filters to view the full ${orgSettings.name} roster.`}
           action={
             <Button
               variant="secondary"
@@ -391,7 +394,7 @@ export const EmployeeDirectoryPage: React.FC = () => {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         title="Import Employees from CSV"
-        subtitle="Upload a CSV matching the Northstar Creative Studio roster template"
+        subtitle={`Upload a CSV matching the ${orgSettings.name} roster template`}
         footer={
           <>
             <Button variant="secondary" onClick={() => setImportOpen(false)}>Close</Button>
@@ -1290,7 +1293,7 @@ export const DepartmentsPage: React.FC = () => {
 };
 
 export const OrgChartPage: React.FC = () => {
-  const { employees, navigate } = useApp();
+  const { employees, navigate, orgSettings } = useApp();
   const [expandedIds, setExpandedIds] = useState<string[]>(['emp-1', 'emp-2', 'emp-3', 'emp-4', 'emp-6']);
 
   const toggle = (id: string) =>
@@ -1342,7 +1345,7 @@ export const OrgChartPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Organization Chart"
-        subtitle="Expandable reporting hierarchy across Northstar Creative Studio"
+        subtitle={`Expandable reporting hierarchy across ${orgSettings.name}`}
         actions={
           <Button variant="secondary" onClick={() => navigate('employees')}>
             Back to Directory
@@ -1358,7 +1361,7 @@ export const OrgChartPage: React.FC = () => {
    5. EMPLOYEE DOCUMENTS, PERFORMANCE & HOLIDAYS
    ========================================================= */
 export const DocumentsPage: React.FC = () => {
-  const { documents, employees, uploadDocument, verifyDocument, hasPermission, pushToast } = useApp();
+  const { documents, employees, uploadDocument, verifyDocument, hasPermission, pushToast, orgSettings } = useApp();
   const [catFilter, setCatFilter] = useState('All');
   const [uploadOpen, setUploadOpen] = useState(false);
   const [empId, setEmpId] = useState(employees[0]?.id ?? 'emp-1');
@@ -1701,7 +1704,7 @@ export const DocumentsPage: React.FC = () => {
         <div className="p-8 bg-[#F8FAFC] border border-[#E5E7EB] rounded-[8px] text-center space-y-2">
           <FileText className="w-10 h-10 text-[#4379EE] mx-auto" />
           <div className="font-bold text-[#202224]">{previewDoc}</div>
-          <p className="text-[12.5px] text-[#6B7280]">Verified encrypted preview stored in Northstar Creative Studio HR vault.</p>
+          <p className="text-[12.5px] text-[#6B7280]">Verified encrypted preview stored in {orgSettings.name} HR vault.</p>
         </div>
       </Modal>
     </div>

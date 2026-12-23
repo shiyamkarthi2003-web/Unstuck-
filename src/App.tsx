@@ -3,6 +3,7 @@ import { MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AppShell } from './components/layout/AppShell';
 import { PageTransition } from './components/ui/MotionPrimitives';
+import { Button, Card } from './components/ui/Primitives';
 import { DesignSystemPage } from './pages/DesignSystemPage';
 import { DashboardPage } from './pages/DashboardPage';
 import {
@@ -41,10 +42,51 @@ import {
 } from './pages/OperationsAdminModule';
 import { MobileWorkspacePage } from './pages/MobileWorkspace';
 
-const PageRouter: React.FC = () => {
-  const { activePage } = useApp();
+class PageErrorBoundary extends React.Component<
+  { activePage: string; onBack: () => void; children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { activePage: string; onBack: () => void; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
 
-  switch (activePage) {
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected rendering error' };
+  }
+
+  componentDidUpdate(prevProps: { activePage: string }) {
+    if (prevProps.activePage !== this.props.activePage && this.state.hasError) {
+      this.setState({ hasError: false, message: '' });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <Card className="max-w-lg mx-auto my-10 text-center space-y-3">
+          <h2 className="text-[18px] font-bold text-[#202224]">Unable to display this view</h2>
+          <p className="text-[13px] text-[#6B7280]">{this.state.message}</p>
+          <Button
+            onClick={() => {
+              this.setState({ hasError: false, message: '' });
+              this.props.onBack();
+            }}
+          >
+            Return to Dashboard
+          </Button>
+        </Card>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const PageRouter: React.FC = () => {
+  const { activePage, navigate } = useApp();
+
+  const renderPage = () => {
+    switch (activePage) {
     case 'dashboard':
       return <DashboardPage />;
     case 'design-system':
@@ -132,7 +174,14 @@ const PageRouter: React.FC = () => {
 
     default:
       return <DashboardPage />;
-  }
+    }
+  };
+
+  return (
+    <PageErrorBoundary activePage={activePage} onBack={() => navigate('dashboard')}>
+      {renderPage()}
+    </PageErrorBoundary>
+  );
 };
 
 const RoutedContent: React.FC = () => {

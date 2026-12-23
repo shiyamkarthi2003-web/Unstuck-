@@ -52,13 +52,22 @@ import {
    1. CRM OVERVIEW (34)
    ========================================================= */
 export const CrmOverviewPage: React.FC = () => {
-  const { leads, deals, navigate } = useApp();
+  const { leads, deals, navigate, isNewOrg } = useApp();
 
-  const totalLeads = 84 + Math.max(0, leads.length - 4);
-  const newLeads = 19;
-  const qualifiedLeads = 31;
-  const activeDeals = 27 + Math.max(0, deals.filter((d) => d.stage !== 'Won' && d.stage !== 'Lost').length - 8);
-  const wonDeals = 12 + Math.max(0, deals.filter((d) => d.stage === 'Won').length - 1);
+  const totalLeads = isNewOrg ? leads.length : 84 + Math.max(0, leads.length - 4);
+  const newLeads = isNewOrg ? leads.filter((l) => l.status === 'New').length : 19;
+  const qualifiedLeads = isNewOrg ? leads.filter((l) => l.status === 'Qualified').length : 31;
+  const activeDeals = isNewOrg
+    ? deals.filter((d) => d.stage !== 'Won' && d.stage !== 'Lost').length
+    : 27 + Math.max(0, deals.filter((d) => d.stage !== 'Won' && d.stage !== 'Lost').length - 8);
+  const wonDeals = isNewOrg
+    ? deals.filter((d) => d.stage === 'Won').length
+    : 12 + Math.max(0, deals.filter((d) => d.stage === 'Won').length - 1);
+  const conversionRate = isNewOrg
+    ? totalLeads > 0
+      ? `${((wonDeals / totalLeads) * 100).toFixed(1)}%`
+      : '0%'
+    : '24.8%';
 
   return (
     <div className="space-y-6">
@@ -83,7 +92,7 @@ export const CrmOverviewPage: React.FC = () => {
           { label: 'Qualified', val: qualifiedLeads, color: '#202224' },
           { label: 'Active Deals', val: activeDeals, color: '#202224' },
           { label: 'Won Deals', val: wonDeals, color: '#005232' },
-          { label: 'Conversion Rate', val: '24.8%', color: '#202224' },
+          { label: 'Conversion Rate', val: conversionRate, color: '#202224' },
         ].map((k) => (
           <StaggerItem key={k.label}>
             <Card padding="sm">
@@ -101,12 +110,39 @@ export const CrmOverviewPage: React.FC = () => {
         <Card className="lg:col-span-5 flex flex-col gap-4">
           <h3 className="text-[17px] font-semibold text-[#202224]">Lead Source Distribution</h3>
           <div className="flex flex-col gap-3">
-            {[
-              { label: 'Website Inbound', countLabel: '38% (32)', pct: 38, color: '#4379EE' },
-              { label: 'Client Referrals', countLabel: '29% (24)', pct: 29, color: '#16A36A' },
-              { label: 'LinkedIn & Ads', countLabel: '21% (18)', pct: 21, color: '#3C77C5' },
-              { label: 'Email Campaigns', countLabel: '12% (10)', pct: 12, color: '#9D6D28' },
-            ].map((src, i) => (
+            {(isNewOrg
+              ? [
+                  {
+                    label: 'Website Inbound',
+                    count: leads.filter((l) => l.source === 'Website').length,
+                    color: '#4379EE',
+                  },
+                  {
+                    label: 'Client Referrals',
+                    count: leads.filter((l) => l.source === 'Referral').length,
+                    color: '#16A36A',
+                  },
+                  {
+                    label: 'LinkedIn & Ads',
+                    count: leads.filter((l) => l.source === 'Social Media' || l.source === 'Advertisement').length,
+                    color: '#3C77C5',
+                  },
+                  {
+                    label: 'Email Campaigns',
+                    count: leads.filter((l) => l.source === 'Email Campaign').length,
+                    color: '#9D6D28',
+                  },
+                ].map((s) => {
+                  const pct = totalLeads > 0 ? Math.round((s.count / totalLeads) * 100) : 0;
+                  return { label: s.label, countLabel: `${pct}% (${s.count})`, pct, color: s.color };
+                })
+              : [
+                  { label: 'Website Inbound', countLabel: '38% (32)', pct: 38, color: '#4379EE' },
+                  { label: 'Client Referrals', countLabel: '29% (24)', pct: 29, color: '#16A36A' },
+                  { label: 'LinkedIn & Ads', countLabel: '21% (18)', pct: 21, color: '#3C77C5' },
+                  { label: 'Email Campaigns', countLabel: '12% (10)', pct: 12, color: '#9D6D28' },
+                ]
+            ).map((src, i) => (
               <AnimatedStageBar
                 key={src.label}
                 label={src.label}
@@ -162,7 +198,7 @@ export const CrmOverviewPage: React.FC = () => {
    2. LEADS DIRECTORY + ADD LEAD + LEAD DETAIL (35-37)
    ========================================================= */
 export const LeadsPage: React.FC = () => {
-  const { leads, employees, addLead, updateLead, convertLead, navigate, pushToast } = useApp();
+  const { leads, employees, addLead, updateLead, convertLead, navigate, pushToast, isNewOrg } = useApp();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [sourceFilter, setSourceFilter] = useState('All');
@@ -241,7 +277,7 @@ export const LeadsPage: React.FC = () => {
       <PageHeader
         title="Leads"
         subtitle="Capture inbound inquiries, assign available sales reps, and convert qualified leads into deals"
-        badge={<StatusBadge label={`${84 + Math.max(0, leads.length - 4)} total`} tone="info" showIcon={false} />}
+        badge={<StatusBadge label={`${isNewOrg ? leads.length : 84 + Math.max(0, leads.length - 4)} total`} tone="info" showIcon={false} />}
         actions={
           <>
             <Button
@@ -612,7 +648,7 @@ export const LeadDetailPage: React.FC = () => {
    3. CONTACTS & COMPANIES (38-41)
    ========================================================= */
 export const ContactsPage: React.FC = () => {
-  const { contacts, companies, employees, deals, addContact, navigate, pushToast } = useApp();
+  const { contacts, companies, employees, deals, addContact, navigate, pushToast, isNewOrg } = useApp();
   const [search, setSearch] = useState('');
   const [selectedContactId, setSelectedContactId] = useState(contacts[0]?.id ?? 'cont-1');
   const [addOpen, setAddOpen] = useState(false);
@@ -636,7 +672,7 @@ export const ContactsPage: React.FC = () => {
       <PageHeader
         title="Contacts"
         subtitle="Manage client stakeholders and communication history"
-        badge={<StatusBadge label={`${126 + Math.max(0, contacts.length - 4)} total`} tone="info" showIcon={false} />}
+        badge={<StatusBadge label={`${isNewOrg ? contacts.length : 126 + Math.max(0, contacts.length - 4)} total`} tone="info" showIcon={false} />}
         actions={
           <Button iconLeft={<Plus className="w-4 h-4" />} onClick={() => setAddOpen(true)}>
             Add Contact
@@ -892,7 +928,7 @@ export const ContactDetailPage: React.FC = () => {
 };
 
 export const CompaniesPage: React.FC = () => {
-  const { companies, contacts, deals, addCompany, navigate } = useApp();
+  const { companies, contacts, deals, addCompany, navigate, isNewOrg } = useApp();
   const [selectedCompId, setSelectedCompId] = useState(companies[0]?.id ?? 'comp-1');
   const [search, setSearch] = useState('');
   const [addOpen, setAddOpen] = useState(false);
@@ -919,7 +955,7 @@ export const CompaniesPage: React.FC = () => {
       <PageHeader
         title="Companies"
         subtitle="Client accounts, agency partners, and active account value"
-        badge={<StatusBadge label={`${38 + Math.max(0, companies.length - 6)} accounts`} tone="info" showIcon={false} />}
+        badge={<StatusBadge label={`${isNewOrg ? companies.length : 38 + Math.max(0, companies.length - 6)} accounts`} tone="info" showIcon={false} />}
         actions={<Button iconLeft={<Plus className="w-4 h-4" />} onClick={() => setAddOpen(true)}>Add Company</Button>}
       />
 
@@ -1178,7 +1214,7 @@ export const CompanyDetailPage: React.FC = () => {
 const STAGES: DealStage[] = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'];
 
 export const DealsPipelinePage: React.FC = () => {
-  const { deals, companies, employees, addDeal, moveDealStage, navigate } = useApp();
+  const { deals, companies, employees, addDeal, moveDealStage, navigate, isNewOrg } = useApp();
   const [view, setView] = useState<'kanban' | 'table'>('kanban');
   const [ownerFilter, setOwnerFilter] = useState('All');
   const [dragDealId, setDragDealId] = useState<string | null>(null);
@@ -1202,7 +1238,11 @@ export const DealsPipelinePage: React.FC = () => {
     <div className="space-y-5">
       <PageHeader
         title="Deals & Sales Pipeline"
-        subtitle={`Q4 FY26 Active Pipeline · ${formatINR(4850000 + Math.max(0, totalPipeline - 4800000))} across ${18 + Math.max(0, openDeals.length - 8)} deals`}
+        subtitle={
+          isNewOrg
+            ? `Active Pipeline · ${formatINR(totalPipeline)} across ${openDeals.length} deals`
+            : `Q4 FY26 Active Pipeline · ${formatINR(4850000 + Math.max(0, totalPipeline - 4800000))} across ${18 + Math.max(0, openDeals.length - 8)} deals`
+        }
         actions={
           <>
             <Select value={ownerFilter} onChange={(e) => setOwnerFilter(e.target.value)} className="w-44">

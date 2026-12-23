@@ -49,7 +49,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { ROLE_LABELS } from '../../data/seedData';
 import { NavSection, RoleKey } from '../../types';
-import { formatINR } from '../../utils/formatters';
+import { formatINR, getInitials } from '../../utils/formatters';
 import { Avatar, Button, Drawer, Modal, StatusBadge } from '../ui/Primitives';
 import { UnstuckLogo } from '../ui/UnstuckLogo';
 import { OnboardingFlow } from '../../pages/OnboardingFlow';
@@ -419,11 +419,26 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           >
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-6 h-6 rounded-[6px] bg-[#EEF0FF] text-[#1157CB] flex items-center justify-center text-[11px] font-semibold shrink-0">
-                NC
+                {getInitials(orgSettings.name)}
               </div>
               <div className="min-w-0">
                 <div className="text-[12px] font-semibold text-[#202224] truncate">{orgSettings.name}</div>
-                <div className="text-[10.5px] text-[#6B7280] truncate">Bengaluru · IST · INR</div>
+                <div className="text-[10.5px] text-[#6B7280] truncate">
+                  {(() => {
+                    const raw = (orgSettings.address || '').trim();
+                    const parts = raw
+                      .split(',')
+                      .map((p) => p.replace(/\d+/g, '').trim())
+                      .filter(Boolean);
+                    const city = !raw
+                      ? 'Head Office'
+                      : parts.length >= 3
+                      ? parts[parts.length - 2]
+                      : parts[parts.length - 1] ?? raw;
+                    const tz = orgSettings.timezone === 'Asia/Kolkata' ? 'IST' : orgSettings.timezone;
+                    return `${city} · ${tz} · ${orgSettings.currency}`;
+                  })()}
+                </div>
               </div>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />

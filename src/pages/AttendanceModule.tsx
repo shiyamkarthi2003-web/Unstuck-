@@ -50,6 +50,7 @@ export const AttendanceModulePage: React.FC<{ initialTab?: string }> = ({ initia
     shifts,
     departments,
     orgSettings,
+    isNewOrg,
     hasPermission,
     checkInToday,
     startBreakToday,
@@ -120,12 +121,16 @@ export const AttendanceModulePage: React.FC<{ initialTab?: string }> = ({ initia
   }, [attendance, selectedDate, deptFilter, statusFilter, search]);
 
   const todayAll = useMemo(() => attendance.filter((a) => a.date === TODAY_ISO), [attendance]);
-  const totalStaff = 128 + Math.max(0, employees.length - 14);
-  const presentCount = 114;
-  const lateCount = 4;
-  const leaveCount = 6;
-  const absentCount = 2;
-  const notInCount = 2;
+  const totalStaff = isNewOrg ? employees.length : 128 + Math.max(0, employees.length - 14);
+  const presentCount = isNewOrg
+    ? todayAll.filter((a) => a.status === 'Present').length
+    : 114;
+  const lateCount = isNewOrg ? todayAll.filter((a) => a.status === 'Late').length : 4;
+  const leaveCount = isNewOrg ? todayAll.filter((a) => a.status === 'On Leave').length : 6;
+  const absentCount = isNewOrg ? todayAll.filter((a) => a.status === 'Absent').length : 2;
+  const notInCount = isNewOrg
+    ? Math.max(0, employees.length - presentCount - lateCount - leaveCount - absentCount)
+    : 2;
 
   const myToday = attendance.find((a) => a.employeeId === currentUser.id && a.date === TODAY_ISO);
   const myState: 'before' | 'working' | 'break' | 'completed' = !myToday?.checkIn
@@ -239,12 +244,21 @@ export const AttendanceModulePage: React.FC<{ initialTab?: string }> = ({ initia
               <BarChart
                 primaryLabel="Present"
                 secondaryLabel="Late / Leave"
-                data={[
-                  { label: 'Mon', value: 13, secondaryValue: 1 },
-                  { label: 'Tue', value: 12, secondaryValue: 2 },
-                  { label: 'Wed', value: 13, secondaryValue: 1 },
-                  { label: 'Thu (Today)', value: presentCount, secondaryValue: lateCount + leaveCount },
-                ]}
+                data={
+                  isNewOrg
+                    ? [
+                        { label: 'Mon', value: 0, secondaryValue: 0 },
+                        { label: 'Tue', value: 0, secondaryValue: 0 },
+                        { label: 'Wed', value: 0, secondaryValue: 0 },
+                        { label: 'Thu (Today)', value: presentCount, secondaryValue: lateCount + leaveCount },
+                      ]
+                    : [
+                        { label: 'Mon', value: 13, secondaryValue: 1 },
+                        { label: 'Tue', value: 12, secondaryValue: 2 },
+                        { label: 'Wed', value: 13, secondaryValue: 1 },
+                        { label: 'Thu (Today)', value: presentCount, secondaryValue: lateCount + leaveCount },
+                      ]
+                }
               />
             </Card>
           </div>
@@ -263,7 +277,12 @@ export const AttendanceModulePage: React.FC<{ initialTab?: string }> = ({ initia
               <Input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} />
               <Select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
                 <option value="All">All Departments</option>
-                {departments.map((d) => <option key={d.id} value={d.name}>{d.name}</option>)}
+                {(departments.length > 0
+                  ? departments.map((d) => d.name)
+                  : Array.from(new Set(employees.map((e) => e.department).filter(Boolean)))
+                ).map((dName) => (
+                  <option key={dName} value={dName}>{dName}</option>
+                ))}
               </Select>
               <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                 <option value="All">All Statuses</option>

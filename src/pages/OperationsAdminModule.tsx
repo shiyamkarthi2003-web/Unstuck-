@@ -51,11 +51,15 @@ import {
    1. REPORTS & ANALYTICS (GROUP G - 48)
    ========================================================= */
 export const ReportsPage: React.FC = () => {
-  const { employees, departments, attendance, leads, deals, pushToast } = useApp();
+  const { employees, departments, attendance, leads, deals, pushToast, isNewOrg, orgSettings } = useApp();
   const [tab, setTab] = useState<'overview' | 'hrms' | 'crm'>('overview');
   const [period, setPeriod] = useState('Q4 FY26 (Oct – Dec 2026)');
 
-  const deptSegments = departments.map((d, i) => {
+  const deptSegments = (
+    departments.length > 0
+      ? departments.map((d) => ({ name: d.name }))
+      : Array.from(new Set(employees.map((e) => e.department).filter(Boolean))).map((name) => ({ name }))
+  ).map((d, i) => {
     const colors = ['#4379EE', '#16A36A', '#E9A23B', '#7C3AED', '#4385DB', '#0D9488'];
     const STITCH_DEPT_COUNTS: Record<string, number> = {
       Design: 28,
@@ -67,7 +71,9 @@ export const ReportsPage: React.FC = () => {
     };
     return {
       label: d.name,
-      value: STITCH_DEPT_COUNTS[d.name] ?? employees.filter((e) => e.department === d.name).length,
+      value: isNewOrg
+        ? employees.filter((e) => e.department === d.name).length
+        : STITCH_DEPT_COUNTS[d.name] ?? employees.filter((e) => e.department === d.name).length,
       color: colors[i % colors.length],
     };
   });
@@ -79,7 +85,7 @@ export const ReportsPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Reports & Analytics"
-        subtitle="Unified HRMS attendance, leave, and CRM revenue performance for Northstar Creative Studio."
+        subtitle={`Unified HRMS attendance, leave, and CRM revenue performance for ${orgSettings.name}.`}
         actions={
           <>
             <Select aria-label="Reporting period" value={period} onChange={(e) => setPeriod(e.target.value)} className="w-52">
@@ -126,24 +132,44 @@ export const ReportsPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card padding="md">
               <p className="text-[12px] font-semibold text-[#6B7280]">Avg. Attendance Rate</p>
-              <p className="text-[30px] font-bold text-[#202224] mt-1 tabular-nums">94.8%</p>
-              <p className="text-[11.5px] text-[#005232] mt-1">+1.6% vs Nov 2026</p>
+              <p className="text-[30px] font-bold text-[#202224] mt-1 tabular-nums">
+                {isNewOrg
+                  ? employees.length > 0 && attendance.length > 0
+                    ? `${Math.round((attendance.filter((a) => a.status === 'Present' || a.status === 'Late').length / Math.max(1, attendance.length)) * 100)}%`
+                    : '0%'
+                  : '94.8%'}
+              </p>
+              <p className="text-[11.5px] text-[#005232] mt-1">
+                {isNewOrg ? `${employees.length} active staff` : '+1.6% vs Nov 2026'}
+              </p>
             </Card>
             <Card padding="md">
               <p className="text-[12px] font-semibold text-[#6B7280]">Q4 Closed-Won Revenue</p>
               <p className="text-[30px] font-bold text-[#202224] mt-1 tabular-nums">
-                <AnimatedNumber value={2840000} formatter={(n) => formatINR(Math.round(n))} />
+                <AnimatedNumber value={isNewOrg ? wonRevenue : 2840000} formatter={(n) => formatINR(Math.round(n))} />
               </p>
-              <p className="text-[11.5px] text-[#005232] mt-1">81% of ₹35L target</p>
+              <p className="text-[11.5px] text-[#005232] mt-1">
+                {isNewOrg ? `${deals.filter((d) => d.stage === 'Won').length} won deals` : '81% of ₹35L target'}
+              </p>
             </Card>
             <Card padding="md">
               <p className="text-[12px] font-semibold text-[#6B7280]">Lead-to-Deal Conversion</p>
-              <p className="text-[30px] font-bold text-[#202224] mt-1 tabular-nums">26.4%</p>
-              <p className="text-[11.5px] text-[#6B7280] mt-1">22 of 84 leads</p>
+              <p className="text-[30px] font-bold text-[#202224] mt-1 tabular-nums">
+                {isNewOrg
+                  ? leads.length > 0
+                    ? `${((deals.length / leads.length) * 100).toFixed(1)}%`
+                    : '0%'
+                  : '26.4%'}
+              </p>
+              <p className="text-[11.5px] text-[#6B7280] mt-1">
+                {isNewOrg ? `${deals.length} of ${leads.length} leads` : '22 of 84 leads'}
+              </p>
             </Card>
             <Card padding="md">
               <p className="text-[12px] font-semibold text-[#6B7280]">Leave Utilization</p>
-              <p className="text-[30px] font-bold text-[#202224] mt-1 tabular-nums">3.2 days</p>
+              <p className="text-[30px] font-bold text-[#202224] mt-1 tabular-nums">
+                {isNewOrg ? '0 days' : '3.2 days'}
+              </p>
               <p className="text-[11.5px] text-[#6B7280] mt-1">Avg. per employee in Q4</p>
             </Card>
           </div>
@@ -193,19 +219,25 @@ export const ReportsPage: React.FC = () => {
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
-              <h3 className="text-[15px] font-bold text-[#202224] mb-4">Department Distribution (128 Staff)</h3>
-              <DonutChart centerValue={128} centerLabel="Employees" segments={deptSegments} />
+              <h3 className="text-[15px] font-bold text-[#202224] mb-4">
+                Department Distribution ({isNewOrg ? employees.length : 128} Staff)
+              </h3>
+              <DonutChart centerValue={isNewOrg ? employees.length : 128} centerLabel="Employees" segments={deptSegments} />
             </Card>
             <Card>
               <h3 className="text-[15px] font-bold text-[#202224] mb-4">Headcount Growth Trend (2022–2026)</h3>
               <LineTrendChart
-                data={[
-                  { label: '2022', value: 34 },
-                  { label: '2023', value: 58 },
-                  { label: '2024', value: 86 },
-                  { label: '2025', value: 110 },
-                  { label: '2026', value: 128 },
-                ]}
+                data={
+                  isNewOrg
+                    ? [{ label: '2026', value: employees.length }]
+                    : [
+                        { label: '2022', value: 34 },
+                        { label: '2023', value: 58 },
+                        { label: '2024', value: 86 },
+                        { label: '2025', value: 110 },
+                        { label: '2026', value: 128 },
+                      ]
+                }
               />
             </Card>
           </div>
@@ -225,7 +257,7 @@ export const ReportsPage: React.FC = () => {
             </Card>
             <Card padding="sm">
               <div className="text-[12px] text-[#6B7280] font-semibold">Total Leads</div>
-              <div className="text-[24px] font-bold text-[#202224] mt-1">84</div>
+              <div className="text-[24px] font-bold text-[#202224] mt-1">{isNewOrg ? leads.length : 84}</div>
             </Card>
             <Card padding="sm">
               <div className="text-[12px] text-[#6B7280] font-semibold">Avg Deal Value</div>
@@ -262,10 +294,18 @@ export const ReportsPage: React.FC = () => {
               <h3 className="text-[15px] font-bold text-[#202224] mb-4">Lead Conversion Funnel</h3>
               <BarChart
                 data={[
-                  { label: 'Total Leads', value: 84, color: '#3C77C5' },
-                  { label: 'Qualified', value: 31, color: '#4379EE' },
-                  { label: 'Deals Created', value: 27, color: '#9D6D28' },
-                  { label: 'Won Deals', value: 12, color: '#16A36A' },
+                  { label: 'Total Leads', value: isNewOrg ? leads.length : 84, color: '#3C77C5' },
+                  {
+                    label: 'Qualified',
+                    value: isNewOrg ? leads.filter((l) => l.status === 'Qualified').length : 31,
+                    color: '#4379EE',
+                  },
+                  { label: 'Deals Created', value: isNewOrg ? deals.length : 27, color: '#9D6D28' },
+                  {
+                    label: 'Won Deals',
+                    value: isNewOrg ? deals.filter((d) => d.stage === 'Won').length : 12,
+                    color: '#16A36A',
+                  },
                 ]}
               />
             </Card>
@@ -530,7 +570,7 @@ export const AutomationPage: React.FC = () => {
    3. ROLES, PERMISSIONS & USER MANAGEMENT (GROUP H - 52-53)
    ========================================================= */
 export const RolesPermissionsPage: React.FC = () => {
-  const { rolePermissions, togglePermission, employees, updateEmployee } = useApp();
+  const { rolePermissions, togglePermission, employees, updateEmployee, isNewOrg, orgSettings } = useApp();
   const [selectedRole, setSelectedRole] = useState<RoleKey>('hr_manager');
   const [tab, setTab] = useState('matrix');
 
@@ -654,7 +694,7 @@ export const RolesPermissionsPage: React.FC = () => {
         <Card padding="none">
           <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between">
             <span className="text-[13px] text-[#6B7280]">
-              <strong className="text-[#202224]">42 workspace seats active</strong> across Northstar Creative Studio
+              <strong className="text-[#202224]">{isNewOrg ? employees.length : 42} workspace seats active</strong> across {orgSettings.name}
             </span>
           </div>
           <div className="overflow-x-auto">
@@ -1059,7 +1099,7 @@ export const OrganizationSettingsPage: React.FC = () => {
                     },
                     {
                       label: 'Google Workspace Single Sign-On (SSO)',
-                      desc: 'Allow studio employees to sign in using @northstarstudio.in corporate Google accounts.',
+                      desc: 'Allow employees to sign in using their corporate Google Workspace accounts.',
                       checked: ssoEnabled,
                       onChange: () => setSsoEnabled((v) => !v),
                     },
