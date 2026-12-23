@@ -1093,7 +1093,7 @@ export const EmployeeProfilePage: React.FC = () => {
    4. DEPARTMENTS, DESIGNATIONS & ORG CHART
    ========================================================= */
 export const DepartmentsPage: React.FC = () => {
-  const { departments, designations, employees, addDepartment, addDesignation, navigate } = useApp();
+  const { departments, designations, employees, addDepartment, addDesignation, navigate, isNewOrg } = useApp();
   const [tab, setTab] = useState('departments');
   const [deptModal, setDeptModal] = useState(false);
   const [desModal, setDesModal] = useState(false);
@@ -1145,7 +1145,9 @@ export const DepartmentsPage: React.FC = () => {
               Marketing: 22,
               Finance: 10,
             };
-            const count = STITCH_DEPT_COUNTS[d.name] ?? employees.filter((e) => e.department === d.name).length;
+            const count = isNewOrg
+              ? employees.filter((e) => e.department === d.name).length
+              : STITCH_DEPT_COUNTS[d.name] ?? employees.filter((e) => e.department === d.name).length;
             return (
               <Card key={d.id} className="flex flex-col justify-between gap-4">
                 <div>
@@ -1779,24 +1781,89 @@ export const PerformancePage: React.FC = () => {
 };
 
 export const HolidaysPage: React.FC = () => {
-  const { holidays } = useApp();
+  const { holidays, addHoliday, deleteHoliday, hasPermission, orgSettings } = useApp();
+  const [addOpen, setAddOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [date, setDate] = useState('2026-12-25');
+  const [type, setType] = useState<'National' | 'Regional' | 'Company'>('National');
+  const canManage = hasPermission('leave', 'manage') || hasPermission('settings', 'edit');
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Holiday Calendar 2026"
-        subtitle="Official studio holidays configured for India (Asia/Kolkata)"
+        subtitle={`Official holidays configured for ${orgSettings.name} (${orgSettings.timezone})`}
+        actions={
+          canManage ? (
+            <Button iconLeft={<Plus className="w-4 h-4" />} onClick={() => setAddOpen(true)}>
+              Add Holiday
+            </Button>
+          ) : undefined
+        }
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {holidays.map((h) => (
-          <Card key={h.id} className="flex items-center justify-between">
+          <Card key={h.id} className="flex items-center justify-between gap-3">
             <div>
               <div className="text-[15px] font-bold text-[#202224]">{h.name}</div>
               <div className="text-[12.5px] text-[#6B7280] mt-0.5">{formatDate(h.date)}</div>
             </div>
-            <StatusBadge label={h.type} tone={h.type === 'National' ? 'info' : 'success'} showIcon={false} />
+            <div className="flex items-center gap-2 shrink-0">
+              <StatusBadge label={h.type} tone={h.type === 'National' ? 'info' : 'success'} showIcon={false} />
+              {canManage && (
+                <button
+                  type="button"
+                  aria-label={`Remove ${h.name}`}
+                  onClick={() => deleteHoliday(h.id)}
+                  className="w-7 h-7 rounded-[6px] border border-[var(--color-border)] flex items-center justify-center text-[#6B7280] hover:text-[#DC5252] hover:bg-[var(--color-error-soft)] cursor-pointer transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </Card>
         ))}
       </div>
+
+      <Modal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        title="Add Organization Holiday"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setAddOpen(false)}>Cancel</Button>
+            <Button
+              disabled={!name.trim()}
+              onClick={() => {
+                if (!name.trim()) return;
+                addHoliday({ name: name.trim(), date, type });
+                setName('');
+                setAddOpen(false);
+              }}
+            >
+              Save Holiday
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <FormField label="Holiday Name" required>
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., Pongal / Sankranti" />
+          </FormField>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="Date">
+              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </FormField>
+            <FormField label="Holiday Type">
+              <Select value={type} onChange={(e) => setType(e.target.value as typeof type)}>
+                <option value="National">National</option>
+                <option value="Regional">Regional</option>
+                <option value="Company">Company</option>
+              </Select>
+            </FormField>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

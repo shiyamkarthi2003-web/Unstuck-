@@ -152,6 +152,8 @@ interface AppContextValue extends AppState {
   addDepartment: (dept: Omit<Department, 'id'>) => void;
   updateDepartment: (id: string, patch: Partial<Department>) => void;
   addDesignation: (des: Omit<Designation, 'id'>) => void;
+  addHoliday: (holiday: Omit<Holiday, 'id'>) => void;
+  deleteHoliday: (id: string) => void;
   uploadDocument: (doc: Omit<EmployeeDocument, 'id'>) => void;
   verifyDocument: (id: string) => void;
 
@@ -373,14 +375,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       currentEmployeeId: ownerEmployee.id,
       mobilePreview: false,
       employees: [ownerEmployee],
-      departments: [],
-      designations: [],
+      departments: INITIAL_DEPARTMENTS.map((d) => ({
+        ...d,
+        headId: ownerEmployee.id,
+        headName: ownerEmployee.name,
+      })),
+      designations: INITIAL_DESIGNATIONS,
       documents: [],
-      shifts: [],
-      holidays: [],
+      shifts: INITIAL_SHIFTS,
+      holidays: INITIAL_HOLIDAYS,
       attendance: [],
       corrections: [],
-      leaveBalances: [],
+      leaveBalances: [
+        {
+          employeeId: ownerEmployee.id,
+          balances: {
+            'Casual Leave': { total: 12, used: 0, pending: 0 },
+            'Sick Leave': { total: 8, used: 0, pending: 0 },
+            'Earned Leave': { total: 15, used: 0, pending: 0 },
+            'Paid Leave': { total: 5, used: 0, pending: 0 },
+            'Unpaid Leave': { total: 0, used: 0, pending: 0 },
+          },
+        },
+      ],
       leaveRequests: [],
       leads: [],
       contacts: [],
@@ -388,7 +405,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       deals: [],
       activities: [],
       tasks: [],
-      automations: [],
+      automations: INITIAL_AUTOMATIONS.map((a) => ({ ...a, runsCount: 0, lastRun: undefined })),
       executions: [],
       rolePermissions: INITIAL_ROLE_PERMISSIONS,
       notifications: [
@@ -486,6 +503,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       designations: [...prev.designations, { ...des, id: `des-${Date.now()}` }],
     }));
     pushToast({ type: 'success', title: 'Designation added', message: des.title });
+  };
+
+  const addHoliday = (holiday: Omit<Holiday, 'id'>) => {
+    setState((prev) => ({
+      ...prev,
+      holidays: [...prev.holidays, { ...holiday, id: `hol-${Date.now()}` }].sort((a, b) =>
+        a.date.localeCompare(b.date)
+      ),
+    }));
+    pushToast({ type: 'success', title: 'Holiday added', message: holiday.name });
+  };
+
+  const deleteHoliday = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      holidays: prev.holidays.filter((h) => h.id !== id),
+    }));
+    pushToast({ type: 'info', title: 'Holiday removed' });
   };
 
   const uploadDocument = (doc: Omit<EmployeeDocument, 'id'>) => {
@@ -995,6 +1030,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addDepartment,
         updateDepartment,
         addDesignation,
+        addHoliday,
+        deleteHoliday,
         uploadDocument,
         verifyDocument,
         checkInToday,

@@ -301,7 +301,7 @@ export const LeaveModulePage: React.FC = () => {
           <Card className="space-y-3">
             <h3 className="text-[15px] font-bold text-[#202224]">Available Balance ({leaveType})</h3>
             <div className="text-[32px] font-bold text-[#4379EE] tabular-nums">
-              {myBalance.balances[leaveType].total - myBalance.balances[leaveType].used} days
+              {((myBalance?.balances?.[leaveType]?.total ?? 0) - (myBalance?.balances?.[leaveType]?.used ?? 0))} days
             </div>
             <p className="text-[12.5px] text-[#6B7280]">
               Requests submitted are routed automatically to HR Manager & your Reporting Manager via UNSTUCK Workflows.
